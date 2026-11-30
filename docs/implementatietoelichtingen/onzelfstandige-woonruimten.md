@@ -90,6 +90,9 @@ In de voorgaande paragrafen wordt gesproken over de maximale huurprijzen. De hie
 
 De maximale huurprijzen worden elk jaar per 1 januari geïndexeerd. Een overzicht van de maximale huurprijzen per 1 januari 2026 is te vinden in Bijlage 1 van dit beleidsboek.
 
+> [!NOTE]
+> De tabel in [Bijlage 2 van het online beleidsboek](https://www.huurcommissie.nl/support/beleidsboeken/waarderingsstelsel-onzelfstandige-woonruimte/bijlage-2-maximale-huurprijsgrenzen-voor-onzelfstandige-woningen) geeft bij 158 punten "1128,2". Wij volgen de bedragen uit [bijlage II van de Uitvoeringsregeling huurprijzen woonruimte](https://wetten.overheid.nl/BWBR0015386/2026-01-01#BijlageII), waar volgens artikel 12, eerste lid, van het Besluit huurprijzen woonruimte de maximale huurprijsgrenzen worden vastgesteld: "158 1128,27".
+
 ## Hoofdstuk 2 – Het woningwaarderingsstelsel voor een onzelfstandige woning
 
 In dit hoofdstuk wordt toegelicht waarvoor een onzelfstandige woning punten kan krijgen, wanneer er een prijsopslag van toepassing is en hoe de commissie in de praktijk met de regels omgaat. Zo wordt duidelijk welke voorwaarden gelden en hoe de maximale huurprijs uiteindelijk wordt berekend.
@@ -648,6 +651,9 @@ De labelklasse (A++++ t/m G) bepaalt het aantal punten voor de energieprestatie.
 | 2,1 < EI ≤ 2,4             | -0,05              |
 | 2,4 < EI ≤ 2,7             | -0,10              |
 | EI > 2,7                   | -0,15              |
+
+> [!NOTE]
+> De wettekst ([Bijlage I, onder B, rubriek 4.1](https://wetten.overheid.nl/BWBR0003237/2026-01-01#BijlageI)) begrenst de hoogste klasse met "EI < 0,6" en de volgende met "0,6 < EI ≤ 0,8", zodat een energie-index van precies 0,6 in geen klasse valt. De package volgt het beleidsboek: een energie-index van 0,6 valt in "EI ≤ 0,6".
 
 #### 2.4.5 Punten energieprestatie zonder geldig energielabel of energie-index
 
@@ -1374,7 +1380,7 @@ De hoogte van de punten hangt af van hoe de WOZ-waarde per vierkante meter gebru
 | Meer dan 10% lager dan gemiddeld in de regio               | 10 punten |
 
 > [!NOTE]
-> Het COROP-gebied wordt bepaald op basis van de woonplaatscode van de woonplaats waarin de eenheid zich bevindt. Hiervoor dient de BAG-woonplaatscode in het attribuut `code` van de woonplaats op het adres van de eenheid gespecificeerd te zijn. Indien dit attribuut niet gespecificeerd is, wordt op basis van postcode, huisnummer, huisletter en huisnummertoevoeging bepaald in welke woonplaats een eenheid zich bevindt. Hierbij is het van belang dat deze waarden overeenkomen met de BAG-registratie.
+> Het COROP-gebied wordt bepaald op basis van de woonplaatscode van de woonplaats waarin de eenheid zich bevindt. Hiervoor dient de BAG-woonplaatscode in het attribuut `code` van de woonplaats op het adres van de eenheid gespecificeerd te zijn. Indien dit attribuut niet gespecificeerd is, wordt op basis van postcode, huisnummer, huisletter en huisnummertoevoeging bij de [PDOK Locatieserver](https://www.pdok.nl/pdok-locatieserver) opgevraagd in welke woonplaats een eenheid zich bevindt. Hierbij is het van belang dat postcode en huisnummer overeenkomen met de BAG-registratie.
 
 [^5]: Een COROP-gebied is een cluster van één of meer aangrenzende gemeenten in dezelfde provincie, ontworpen voor regionaal onderzoek.
 
@@ -1478,6 +1484,12 @@ Het waarderingsstelsel voor onzelfstandige woonruimten kent een rubriek voor aft
 - ~~Wanneer het laagste raamkozijn van het (hoofd)woonvertrek meer dan 1,60 meter boven de vloer is.~~
 
 ~~Wat een hoofd woonvertrek is kan per situatie verschillen. Bij een hoofd woonvertrek gaat het hierbij om het belangrijkste vertrek binnen de woning.~~
+
+> [!NOTE]
+> De wettekst ([Bhw, bijlage I onder B, rubriek 13](https://wetten.overheid.nl/BWBR0003237/2026-01-01#BijlageI_DivisieB)) zegt: “Wanneer de totale oppervlakte van vertrekken onder rubriek 1 minder is dan 8 m²”. Wettekst en beleidsboek laten twee dingen open; de package vult ze als volgt in:
+>
+> 1. **Geen afronding op hele m².** De grens geldt voor de som van de oppervlakten (per vertrek op twee decimalen), niet voor de oppervlakte van rubriek 1 afgerond op hele m². Rubriek 13 noemt geen afronding; die staat bij rubriek 1 als rekenregel voor de punten ([toelichting onder A, rubriek 1](https://wetten.overheid.nl/BWBR0003237/2026-01-01#BijlageI_DivisieA_Divisie_Divisie1): “De afronding van de oppervlakte van alle vertrekken samen vindt plaats op hele vierkante meters na saldering van de oppervlakte van alle vertrekken”). Bij 7,60 m² aan vertrekken geeft rubriek 1 dus 8 punten én rubriek 13 −4 punten.
+> 2. **Toe te rekenen oppervlakte.** Een vertrek dat met onzelfstandige woonruimten op hetzelfde adres wordt gedeeld, telt mee met de toe te rekenen oppervlakte: 14 m² gedeeld door 2 is 7 m², dus −4 punten. Rubriek 13 zegt niet “toe te rekenen”; rubriek 4 doet dat wel (“Punten per m² die volgens rubriek 1 zijn toe te rekenen aan de huurder”). De package leest “onder rubriek 1” als de toerekening die [de toelichting onder B bij rubriek 1](https://wetten.overheid.nl/BWBR0003237/2026-01-01#BijlageI_DivisieB_Divisie_Divisie1) uitrekent: “Het aantal m² dat volgens rubriek 1 aan de huurder is toe te rekenen is 10 m² + (40 m²/4) = 20 m².”
 
 > [!TIP]
 > Dit voorbeeld toont hoe aftrekpunten worden toegepast voor een woning met minder dan 8 m2 oppervlakte voor Rubriek 1.

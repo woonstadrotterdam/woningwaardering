@@ -213,6 +213,9 @@ De indexatie van de socialesectorgrens en vrijesectorgrens vindt jaarlijks per 1
 
 De maximale huurprijzen worden elk jaar per 1 januari geïndexeerd, zodat deze gelijk valt met de hiervoor beschreven indexaties.[^5] Een overzicht van de maximale huurprijzen per 1 januari 2026 is te vinden in Bijlage 3 van dit beleidsboek.
 
+> [!NOTE]
+> De tabel in [Bijlage 3 van het online beleidsboek](https://www.huurcommissie.nl/support/beleidsboeken/waarderingsstelsel-zelfstandige-woonruimte/bijlage-3-maximale-huurprijsgrenzen-voor-zelfstandige-woningen) geeft bij 113 punten "726,95". Wij volgen de bedragen uit [bijlage I van de Uitvoeringsregeling huurprijzen woonruimte](https://wetten.overheid.nl/BWBR0015386/2026-01-01#BijlageI), waar volgens artikel 12, eerste lid, van het Besluit huurprijzen woonruimte de maximale huurprijsgrenzen worden vastgesteld: "113 726,90".
+
 [^5]: Vóór 1 juli 2024 werden de maximale huurprijzen jaarlijks per 1 juli van elk kalenderjaar geïndexeerd.
 
 ## Hoofdstuk 2 - Het woningwaarderingsstelsel voor een zelfstandige woning
@@ -668,6 +671,9 @@ Energie-index en punten per soort woning
 | 2,1 < EI ≤ 2,4                                                     | - 4\*                              | - 4\*                               |
 | 2,4 < EI ≤ 2,7                                                     | - 9                                | - 9                                 |
 | EI > 2,7                                                           | - 15                               | - 15                                |
+
+> [!NOTE]
+> De wettekst ([Bijlage I, onder A, rubriek 4.1](https://wetten.overheid.nl/BWBR0003237/2026-01-01#BijlageI)) begrenst de hoogste klasse met "EI < 0,6" en de volgende met "0,6 < EI ≤ 0,8", zodat een energie-index van precies 0,6 in geen klasse valt. De package volgt het beleidsboek: een energie-index van 0,6 valt in "EI ≤ 0,6".
 
 \* Artikel 10d (energieprestatie) van de Uhw (amendement De Hoop, 36496, nr. 40) schrijft dwingend voor wat de puntentoekenning voor label E, F en G moet zijn. Abusievelijk is in het Bhw een schrijffout ontstaan bij label E. Daar is in het WWS -5 opgenomen, waar de wet -4 voorschrijft. Nu de wet leidend is, wordt tot een wijzigingsbesluit dit oplost, via de afwijkingsmogelijkheid van artikel 5, tweede lid, van het Bhw woonruimte gebruik gemaakt om de juiste punten voor energielabel E toe te kennen, zijnde -4.
 
@@ -1461,7 +1467,13 @@ Onderdeel II:
 - Tel de punten van de twee onderdelen bij elkaar op en rond volgens de instructie van [paragraaf 2.1.4](#214-algemene-rekenregel-afronding-per-rubriek) af op een kwart punt. Dit is het puntenaantal voor de WOZwaarde.
 
 > [!NOTE]
-> Wij gaan er vanuit dat de oppervlakte van de parkeerplekken ook nog gedeeld moet worden door het aantal adressen dat toegang heeft tot de parkeerplek, omdat er anders onredelijk veel punten kunnen worden toegewezen voor parkeerplekken. Wij hanteren geen standaardmaat van 12m2, omdat een parkeerplek Type I kleiner dan12m2 niet onder rubriek 10 valt.
+> In onderdeel II telt een parkeerplek mee als zij in [rubriek 10](#210-gemeenschappelijke-parkeerruimten) als type I punten krijgt, ook als de plek bij één adres hoort.
+>
+> Wettekst en beleidsboek zeggen niet of de oppervlakte van een plek gedeeld wordt. Wij volgen de [huurprijscheck](https://huurprijscheck.huurcommissie.nl/zelfstandige-woonruimte): die deelt haar door het aantal adressen dat toegang heeft, net als de punten in rubriek 10. Bij één adres, of als `Eenhedenruimte.gedeeld_met_aantal_adressen` ontbreekt, is de deler 1.
+>
+> Een plek telt mee met haar werkelijke oppervlakte. De wettekst telt "het aantal m2 van de vertrekken, de overige ruimten en parkeerplekken" (Bijlage I onder A, onderdeel 11.1). Het beleidsboek staat een standaardmaat van 12 m² toe, maar verplicht haar niet. De huurprijscheck rekent wel met 12 m² per plek; hier wijkt de package bewust af.
+>
+> Huurprijscheck gemeten op 11 november 2026, tijdvak 1 januari 2026 - 31 december 2026.
 
 {==
 
@@ -1539,7 +1551,7 @@ Voor het toepassen van deze aparte berekeningsmethode moet de woning voldoen aan
 > [!NOTE]
 > Wij gaan er vanuit dat de 40m2 verwijst naar de gebruiksoppervlakte van de woning.
 >
-> Het COROP-gebied wordt bepaald op basis van de woonplaatscode van de woonplaats waarin de eenheid zich bevindt. Hiervoor dient de BAG-woonplaatscode in het attribuut `code` van de woonplaats op het adres van de eenheid gespecificeerd te zijn. Indien dit attribuut niet gespecificeerd is, wordt op basis van postcode, huisnummer, huisletter en huisnummertoevoeging bij het Kadaster opgevraagd in welke woonplaats een eenheid zich bevindt. Hierbij is het van belang dat deze waarden overeenkomen met de BAG-registratie. Heeft de eenheid geen adres, dan volgt een `UserWarning` en krijgt de woning het gewone kengetal.
+> Het COROP-gebied wordt bepaald op basis van de woonplaatscode van de woonplaats waarin de eenheid zich bevindt. Hiervoor dient de BAG-woonplaatscode in het attribuut `code` van de woonplaats op het adres van de eenheid gespecificeerd te zijn. Indien dit attribuut niet gespecificeerd is, wordt op basis van postcode, huisnummer, huisletter en huisnummertoevoeging bij de [PDOK Locatieserver](https://www.pdok.nl/pdok-locatieserver) opgevraagd in welke woonplaats een eenheid zich bevindt. Hierbij is het van belang dat postcode en huisnummer overeenkomen met de BAG-registratie. Heeft de eenheid geen adres, dan volgt een `UserWarning` en krijgt de woning het gewone kengetal.
 
 Alleen als aan de bovenstaande eisen wordt voldaan dient bij de berekening van de WOZ-waarde gerekend te worden met de volgende kengetallen:
 
@@ -1577,6 +1589,9 @@ Deze laatste twee gevallen zijn niet expliciet in de wet uitgezonderd, omdat het
 > [!NOTE]
 > Rubriek 11.3 toetst de **woningwaardering** zonder cap aan 187 punten: dat is dezelfde waardering als in artikel 2 (huurprijsgrens bij 186 punten) en de slotopmerking van bijlage I. Eerst de rubrieken (2.1.4), inclusief de WOZ-rubriek ná kwartafronding van I+II (2.11.2), daarna het woningtotaal op hele punten (2.1.5). De 33%-grondslag blijft die som van kwartpunten. We ronden de WOZ-rubriek niet apart op hele punten af voordat we optellen.
 
+> [!NOTE]
+> De wettekst ([Bijlage I, onder A, onderdeel 11.3](https://wetten.overheid.nl/BWBR0003237/2026-01-01#BijlageI)) noemt bij «de waardering van de woning» geen onderdelen. We rekenen rubriek 12 mee: de toets aan 187 punten, het maximum van 33% en de terugval op 186 punten rekenen met de rubrieken 1 tot en met 10 en 12 als overige punten. Dat past bij de slotopmerking van bijlage I, die het puntentotaal per woning afrondt «met inbegrip van de bij zorgwoningen geldende toeslag», en bij het aandeel van 26,6% hierboven, dat rubriek 12 in het totaal meetelt.
+
 **Rekenvoorbeeld 1:** _door toepassing van de cap op de WOZ wordt het aantal punten in rubriek WOZ-waarde verlaagd van 134 naar 66. Het totale puntenaantal blijft boven de 187 punten._
 
 |                                      | WOZ-  punten   | Punten in de  overige  rubrieken   | Totaal  puntenaantal   | Vrije sector?   |
@@ -1608,7 +1623,7 @@ Deze laatste twee gevallen zijn niet expliciet in de wet uitgezonderd, omdat het
 ==}
 
 > [!TIP]
-> Dit voorbeeld toont hoe een zorgwoning wordt aangegeven door de doelgroep op 'zorg' te zetten. De extra attributen in het model (zoals de WOZ-waarde, energielabel, ruimtegegevens, etc.) zijn van belang omdat de 35% opslag voor zorgwoningen wordt berekend over het totale puntenaantal van de rubrieken 1 t/m 11.
+> Dit voorbeeld toont hoe een zorgwoning wordt aangegeven door de doelgroep op 'zorg' te zetten. De extra attributen in het model (zoals de WOZ-waarde, energielabel, ruimtegegevens, etc.) zijn van belang omdat de 35% opslag voor zorgwoningen wordt berekend over het totale puntenaantal van de rubrieken 1 t/m 11.1.
 > /// tab | JSON
 >
 ```json
@@ -1629,6 +1644,9 @@ Deze laatste twee gevallen zijn niet expliciet in de wet uitgezonderd, omdat het
 > ///
 
 Als sprake is van een zorgwoning, dan wordt het puntentotaal die de woning krijgt op basis van de rubrieken 1 t/m 11.1 van het Bhw met 35% verhoogd.[^13] Dit heeft een hoger puntenaantal als gevolg en telt daarom mee in het bepalen van de huursector waarin de woonruimte valt.
+
+> [!NOTE]
+> De verhoging rekent over de WOZ-punten van 11.1 vóór de cap op de WOZ (11.3), zoals ze ook vóór het nieuwbouwminimum rekent (voetnoot 13). Wettekst en beleidsboek zijn hier niet sluitend. [Bijlage I, onder A, onderdeel 12](https://wetten.overheid.nl/BWBR0003237/2026-01-01#BijlageI) noemt «35% van de ingevolge de onderdelen 1 tot en met 11.1 toegekende punten», maar de [toelichting bij rubriek 12 in de wettekst](https://wetten.overheid.nl/BWBR0003237/2026-01-01#BijlageI) zegt: «Indien er sprake is van een zorgwoning wordt het puntentotaal van de waardering volgens de rubrieken 1 tot en met 11 van het woningwaarderingsstelsel met 35% verhoogd.» Voetnoot 13 noemt alleen rubriek 11.2. We volgen de [huurprijscheck](https://huurprijscheck.huurcommissie.nl/zelfstandige-woonruimte) (gemeten op 5 november 2026, tijdvak 1 januari 2026 - 31 december 2026): een zorgwoning met 84 punten voor de rubrieken 1 tot en met 10 en 81 WOZ-punten krijgt daar 57,75 punten verhoging (35% van 165 punten), 69 WOZ-punten na de cap en 211 punten in totaal.
 
 [^13]: Dit betekent dat punten die eventueel worden toegekend op basis van rubriek 11.2 (paragraaf 2.11.5 van dit hoofdstuk) niet worden meegenomen in de berekening.
 

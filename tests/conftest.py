@@ -3,6 +3,7 @@ from collections.abc import Callable, Iterable
 from warnings import WarningMessage
 
 import pytest
+import requests
 
 from tests.peildatum import REFERENTIE_PEILDATUM
 from tests.testreferenties import (
@@ -47,6 +48,18 @@ def monumenten_niet_geinstalleerd(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     # Met `None` in `sys.modules` geeft `import monumenten` een ImportError.
     monkeypatch.setitem(sys.modules, "monumenten", None)
+
+
+@pytest.fixture(autouse=True)
+def geen_externe_aanroepen(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests mogen niet afhangen van externe diensten: mock de aanroep in de test."""
+
+    def weiger_aanroep(self, method, url, *args, **kwargs):
+        raise AssertionError(
+            f"Test doet een externe aanroep ({method} {url}); mock deze aanroep."
+        )
+
+    monkeypatch.setattr(requests.Session, "request", weiger_aanroep)
 
 
 @pytest.fixture()
