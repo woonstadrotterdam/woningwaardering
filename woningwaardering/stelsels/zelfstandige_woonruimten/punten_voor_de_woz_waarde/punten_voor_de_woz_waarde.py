@@ -127,7 +127,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             )
             woz_eenheid = self._haal_minimum_woz_waarde_op()
             logger.info(
-                f"Eenheid ({eenheid.id}): de minimum WOZ-waarde wordt gebruikt: voor peildatum {self.peildatum} is die €{woz_eenheid.vastgestelde_waarde:.0f} (waardepeildatum: {woz_eenheid.waardepeildatum})"
+                f"Eenheid ({eenheid.id}): de berekening gebruikt de minimum WOZ-waarde van €{woz_eenheid.vastgestelde_waarde:.0f} voor peildatum {self.peildatum} (waardepeildatum {woz_eenheid.waardepeildatum})"
             )
             gebruikt_minimum_waarde = True
         else:
@@ -574,7 +574,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
                 UserWarning,
             )
             logger.info(
-                f"Eenheid ({eenheid.id}): de minimumpunten voor nieuwbouw worden niet toegepast"
+                f"Eenheid ({eenheid.id}) krijgt geen minimumpunten voor nieuwbouw in {self.stelselgroep.naam}"
             )
 
         bouwjaar = eenheid.bouwjaar

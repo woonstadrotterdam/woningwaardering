@@ -46,7 +46,7 @@ def opslag_rijksmonument(
                 UserWarning,
             )
             logger.info(
-                f"Eenheid ({eenheid.id}): voor de waardering van dit rijksmonument wordt de peildatum {peildatum} gebruikt in plaats van de datum van de afsluiting van de huurovereenkomst"
+                f"Eenheid ({eenheid.id}): de berekening gebruikt de peildatum {peildatum} als datum van afsluiten van de huurovereenkomst voor dit rijksmonument"
             )
             datum_afsluiten_huurovereenkomst = peildatum
 
