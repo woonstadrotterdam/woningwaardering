@@ -31,6 +31,11 @@ Gebruik dan `logger.info`.
 Telt een ruimte niet mee voor een stelselgroep omdat de voorwaarde ontbreekt? Gebruik dan `meld_niet_meetellende_ruimte` uit `woningwaardering/stelsels/utils.py`.
 Tijdens een woningwaardering geeft `Stelsel` per stelselgroep één melding met alle ruimten die niet meetellen.
 
+Ontbreekt een veld van een ruimte, zoals de soort, de detailsoort of de oppervlakte? Gebruik dan `meld_ontbrekend_veld` uit `woningwaardering/stelsels/utils.py`.
+Tijdens een woningwaardering geeft de functie de warning één keer per ruimte en veld, ook als meer stelselgroepen het veld controleren.
+De INFO-logregel komt per stelselgroep en noemt ook de oorzaak, want de warning staat misschien bij een andere stelselgroep.
+Een voorbeeld: `Ruimte 'Keuken' (…) telt niet mee voor Keuken, want de detailsoort ontbreekt`.
+
 ## Tekst van een melding
 
 - Schrijf de melding in het Nederlands, met de termen uit `GLOSSARY.md` in de root van de repository. Tekst uit een externe library blijft zoals hij is.

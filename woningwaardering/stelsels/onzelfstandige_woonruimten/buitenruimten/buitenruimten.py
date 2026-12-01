@@ -1,4 +1,3 @@
-import warnings
 from datetime import date
 from decimal import Decimal
 from typing import Generator
@@ -162,12 +161,10 @@ class Buitenruimten(Stelselgroep):
             return
 
         if not ruimte.oppervlakte:
-            warnings.warn(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen oppervlakte",
-                UserWarning,
-            )
-            logger.info(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {Woningwaarderingstelselgroep.buitenruimten.naam}"
+            utils.meld_ontbrekend_veld(
+                ruimte,
+                "oppervlakte",
+                f"telt niet mee voor {Woningwaarderingstelselgroep.buitenruimten.naam}",
             )
             return
 

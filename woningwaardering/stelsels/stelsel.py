@@ -12,6 +12,7 @@ from woningwaardering.stelsels.utils import (
     controleer_peildatum,
     normaliseer_ruimte_namen,
     onthoud_classificaties,
+    onthoud_ontbrekende_velden,
     rond_af,
     rond_af_op_kwart,
     verzamel_niet_meetellende_ruimten,
@@ -85,7 +86,7 @@ class Stelsel:
         normaliseer_ruimte_namen(eenheid)
         waarschuw_dubbele_ids(eenheid)
 
-        with onthoud_classificaties():
+        with onthoud_classificaties(), onthoud_ontbrekende_velden():
             return self._waardeer(eenheid, negeer_stelselgroep=negeer_stelselgroep)
 
     def _waardeer(

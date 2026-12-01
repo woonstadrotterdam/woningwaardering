@@ -841,6 +841,64 @@ def meld_niet_meetellende_ruimte(
     verzameling.setdefault(str(stelselgroep.naam), []).append(ruimte)
 
 
+# De ontbrekende velden van een ruimte met een warning tijdens één woningwaardering.
+# De sleutel is `id(ruimte)` en het veld. De waarde is de ruimte zelf: zo blijft de
+# ruimte bestaan, en kan Python haar id niet aan een ander object geven.
+_ontbrekende_velden: ContextVar[dict[tuple[int, str], EenhedenRuimte] | None] = (
+    ContextVar("_ontbrekende_velden", default=None)
+)
+
+
+@contextmanager
+def onthoud_ontbrekende_velden() -> Iterator[None]:
+    """
+    Onthoudt binnen dit blok welke ontbrekende velden van een ruimte een warning kregen.
+
+    Meerdere stelselgroepen controleren hetzelfde veld van dezelfde ruimte. Binnen
+    dit blok geeft `meld_ontbrekend_veld` de warning één keer per ruimte en veld. Is
+    er al een blok actief, dan gebruikt dit blok hetzelfde geheugen.
+    """
+    if _ontbrekende_velden.get() is not None:
+        yield
+        return
+
+    token = _ontbrekende_velden.set({})
+    try:
+        yield
+    finally:
+        _ontbrekende_velden.reset(token)
+
+
+def meld_ontbrekend_veld(ruimte: EenhedenRuimte, veld: str, gevolg: str) -> None:
+    """
+    Meldt een ontbrekend veld van een ruimte en het gevolg voor de stelselgroep.
+
+    De warning "heeft geen <veld>" komt binnen `onthoud_ontbrekende_velden` één keer
+    per ruimte en veld, en daarbuiten elke keer. De INFO-logregel met het gevolg
+    komt altijd, en noemt ook de oorzaak: de warning staat misschien bij een
+    andere stelselgroep.
+
+    Args:
+        ruimte (EenhedenRuimte): De ruimte waarvan het veld ontbreekt.
+        veld (str): Het ontbrekende veld, bijvoorbeeld "detailsoort".
+        gevolg (str): Het gevolg, als zin na de ruimte, bijvoorbeeld
+            "telt niet mee voor Keuken".
+    """
+    gemeld = _ontbrekende_velden.get()
+    sleutel = (id(ruimte), veld)
+    if gemeld is None or sleutel not in gemeld:
+        if gemeld is not None:
+            gemeld[sleutel] = ruimte
+        warnings.warn(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen {veld}",
+            UserWarning,
+            stacklevel=2,
+        )
+    logger.info(
+        f"Ruimte '{ruimte.naam}' ({ruimte.id}) {gevolg}, want de {veld} ontbreekt"
+    )
+
+
 def classificeer_ruimte(ruimte: EenhedenRuimte) -> RuimtesoortReferentiedata | None:
     """
     Classificeert de ruimte volgens het Woningwaarderingstelsel
@@ -878,12 +936,10 @@ def _classificeer_ruimte_zonder_cache(
         detailsoort=ruimte.detail_soort,
     )
     if ontbrekend is not None:
-        warnings.warn(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen {ontbrekend}",
-            UserWarning,
-        )
-        logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) kan niet worden geclassificeerd en telt daarom niet mee als vertrek, overige ruimte of buitenruimte"
+        meld_ontbrekend_veld(
+            ruimte,
+            ontbrekend,
+            "kan niet worden geclassificeerd en telt niet mee als vertrek, overige ruimte of buitenruimte",
         )
         return None
 

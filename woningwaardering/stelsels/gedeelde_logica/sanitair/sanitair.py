@@ -17,6 +17,7 @@ from woningwaardering.stelsels.gedeelde_logica.aanrecht import (
 from woningwaardering.stelsels.utils import (
     gedeeld_met_adressen,
     gedeeld_met_onzelfstandige_woonruimten,
+    meld_ontbrekend_veld,
     weergavenaam,
 )
 from woningwaardering.vera.bvg.generated import (
@@ -162,9 +163,10 @@ def waardeer_sanitair(
     wastafel_uitzonderingsruimte: EenhedenRuimte | None = None,
 ) -> list[WaarderingBuilder]:
     if ruimte.detail_soort is None:
-        warnings.warn(f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen detailsoort")
-        logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {Woningwaarderingstelselgroep.sanitair.naam}"
+        meld_ontbrekend_veld(
+            ruimte,
+            "detailsoort",
+            f"telt niet mee voor {Woningwaarderingstelselgroep.sanitair.naam}",
         )
         return []
 

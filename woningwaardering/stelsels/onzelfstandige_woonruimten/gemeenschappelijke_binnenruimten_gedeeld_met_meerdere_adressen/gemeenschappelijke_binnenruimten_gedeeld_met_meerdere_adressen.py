@@ -1,4 +1,3 @@
-import warnings
 from collections import defaultdict
 from datetime import date
 from decimal import Decimal
@@ -311,11 +310,10 @@ class GemeenschappelijkeBinnenruimtenGedeeldMetMeerdereAdressen(Stelselgroep):
 
         for ruimte in ruimten:
             if ruimte.soort is None:
-                warnings.warn(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): geen soort gevonden"
-                )
-                logger.info(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor Sanitair in {self.stelselgroep.naam}"
+                utils.meld_ontbrekend_veld(
+                    ruimte,
+                    "soort",
+                    f"telt niet mee voor Sanitair in {self.stelselgroep.naam}",
                 )
                 continue
             if ruimte.detail_soort is None:

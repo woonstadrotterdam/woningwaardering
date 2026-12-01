@@ -337,12 +337,10 @@ class Energieprestatie(Stelselgroep):
 
         for ruimte in eenheid.ruimten or []:
             if ruimte.oppervlakte is None:
-                warnings.warn(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen oppervlakte",
-                    UserWarning,
-                )
-                logger.info(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor de oppervlakte van de vertrekken in {self.stelselgroep.naam}"
+                utils.meld_ontbrekend_veld(
+                    ruimte,
+                    "oppervlakte",
+                    f"telt niet mee voor de oppervlakte van de vertrekken in {self.stelselgroep.naam}",
                 )
                 continue
 

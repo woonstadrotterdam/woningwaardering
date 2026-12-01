@@ -64,9 +64,10 @@ def waardeer_gemeenschappelijke_parkeerruimte(
       onzelfstandige woonruimten op het adres.
     """
     if ruimte.detail_soort is None:
-        warnings.warn(f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen detailsoort")
-        logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}"
+        utils.meld_ontbrekend_veld(
+            ruimte,
+            "detailsoort",
+            f"telt niet mee voor {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}",
         )
         return
 
@@ -105,9 +106,10 @@ def waardeer_gemeenschappelijke_parkeerruimte(
         )
 
     if ruimte.oppervlakte is None:
-        warnings.warn(f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen oppervlakte")
-        logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}"
+        utils.meld_ontbrekend_veld(
+            ruimte,
+            "oppervlakte",
+            f"telt niet mee voor {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}",
         )
         return
 

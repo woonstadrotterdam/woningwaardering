@@ -13,7 +13,11 @@ from woningwaardering.stelsels.gedeelde_logica.aanrecht import (
     AANRECHT_MINIMALE_LENGTE_MM,
     heeft_valide_aanrecht,
 )
-from woningwaardering.stelsels.utils import meld_niet_meetellende_ruimte, weergavenaam
+from woningwaardering.stelsels.utils import (
+    meld_niet_meetellende_ruimte,
+    meld_ontbrekend_veld,
+    weergavenaam,
+)
 from woningwaardering.vera.bvg.generated import (
     EenhedenRuimte,
     Referentiedata,
@@ -123,12 +127,10 @@ def _is_keuken(ruimte: EenhedenRuimte) -> bool:
     valide_aanrecht = heeft_valide_aanrecht(ruimte)
 
     if not ruimte.detail_soort:
-        warnings.warn(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen detailsoort",
-            UserWarning,
-        )
-        logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {Woningwaarderingstelselgroep.keuken.naam}"
+        meld_ontbrekend_veld(
+            ruimte,
+            "detailsoort",
+            f"telt niet mee voor {Woningwaarderingstelselgroep.keuken.naam}",
         )
         return False
 
