@@ -22,11 +22,6 @@ labels: needs-triage
 
 <!-- Waarom nu: welke input, welk issue of welke tegenstrijdigheid in code of implementatietoelichting. -->
 
-### Bronnen
-
-<!-- Citeer wettekst en/of online beleidsboek letterlijk, met paragraaf- of artikelnummer en link (zie docs/voor-ontwikkelaars/bronnen.md).
-     Zeg expliciet wat een aanname van de package is en waar VERA-data of het inputmodel tekortschiet. -->
-
 ### Huidig en voorgesteld gedrag
 
 <!-- Minimale voorbeelden met de punten voor en na de wijziging, in de vorm uit docs/agents/voor-en-na.md. -->
@@ -50,3 +45,8 @@ labels: needs-triage
 ### Relatie met andere issues
 
 <!-- Bouwt voort op, wijzigt of blokkeert welke issues? -->
+
+### Bronnen
+
+<!-- Citeer wettekst en/of online beleidsboek letterlijk, met paragraaf- of artikelnummer en link (zie docs/voor-ontwikkelaars/bronnen.md).
+     Zeg expliciet wat een aanname van de package is en waar VERA-data of het inputmodel tekortschiet. -->
