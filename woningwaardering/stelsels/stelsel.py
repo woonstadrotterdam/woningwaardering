@@ -14,6 +14,7 @@ from woningwaardering.stelsels.utils import (
     onthoud_classificaties,
     rond_af,
     rond_af_op_kwart,
+    verzamel_niet_meetellende_ruimten,
     waarschuw_dubbele_ids,
 )
 from woningwaardering.vera.bvg.generated import (
@@ -105,7 +106,8 @@ class Stelsel:
             ):
                 continue
 
-            resultaat.groepen.append(stelselgroep.waardeer(eenheid, resultaat))
+            with verzamel_niet_meetellende_ruimten(eenheid):
+                resultaat.groepen.append(stelselgroep.waardeer(eenheid, resultaat))
 
         resultaat.punten = float(Stelsel.bereken_puntentotaal(resultaat))
 

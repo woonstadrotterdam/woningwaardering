@@ -8,6 +8,7 @@ from woningwaardering.stelsels.builders import (
 )
 from woningwaardering.stelsels.utils import (
     classificeer_ruimte,
+    meld_niet_meetellende_ruimte,
     oppervlakte_inclusief_verbonden_kasten,
     rond_af,
     voeg_oppervlakte_kasten_toe_aan_ruimte,
@@ -28,8 +29,8 @@ def waardeer_oppervlakte_van_vertrek(
     waarderingsgroep_builder: WaarderingsgroepBuilder | WaarderingBuilder,
 ) -> list[WaarderingBuilder]:
     if not classificeer_ruimte(ruimte) == Ruimtesoort.vertrek:
-        logger.debug(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam}"
+        meld_niet_meetellende_ruimte(
+            ruimte, Woningwaarderingstelselgroep.oppervlakte_van_vertrekken
         )
         return []
 

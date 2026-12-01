@@ -26,6 +26,9 @@ Gebruik dan `logger.debug`.
 Als een andere beleidsregel het criterium uitsluit, is dat een keuze in de berekening.
 Gebruik dan `logger.info`.
 
+Telt een ruimte niet mee voor een stelselgroep omdat de voorwaarde ontbreekt? Gebruik dan `meld_niet_meetellende_ruimte` uit `woningwaardering/stelsels/utils.py`.
+Tijdens een waardering geeft `Stelsel` per stelselgroep één melding met alle ruimten die niet meetellen.
+
 ## Tekst van een melding
 
 - Schrijf de melding in het Nederlands, met de termen uit `GLOSSARY.md` in de root van de repository. Tekst uit een externe library blijft zoals hij is.

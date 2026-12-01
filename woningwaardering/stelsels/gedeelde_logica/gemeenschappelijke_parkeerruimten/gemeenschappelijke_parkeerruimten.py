@@ -75,8 +75,8 @@ def waardeer_gemeenschappelijke_parkeerruimte(
         return
 
     if not is_parkeerruimte(ruimte.detail_soort):
-        logger.debug(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft detailsoort {ruimte.detail_soort} en valt buiten de parkeerregels."
+        utils.meld_niet_meetellende_ruimte(
+            ruimte, Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten
         )
         return
 

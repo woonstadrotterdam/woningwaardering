@@ -13,7 +13,7 @@ from woningwaardering.stelsels.gedeelde_logica.aanrecht import (
     AANRECHT_MINIMALE_LENGTE_MM,
     heeft_valide_aanrecht,
 )
-from woningwaardering.stelsels.utils import weergavenaam
+from woningwaardering.stelsels.utils import meld_niet_meetellende_ruimte, weergavenaam
 from woningwaardering.vera.bvg.generated import (
     EenhedenRuimte,
     Referentiedata,
@@ -47,9 +47,7 @@ def waardeer_keuken(
     deler: int = 1,
 ) -> list[WaarderingBuilder]:
     if not _is_keuken(ruimte):
-        logger.debug(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {Woningwaarderingstelselgroep.keuken.naam}"
-        )
+        meld_niet_meetellende_ruimte(ruimte, Woningwaarderingstelselgroep.keuken)
         return []
 
     ruimte_criterium = waarderingsgroep_builder.met_subgroep(

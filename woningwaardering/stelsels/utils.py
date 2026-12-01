@@ -777,6 +777,70 @@ def onthoud_classificaties() -> Iterator[None]:
         _classificaties.reset(token)
 
 
+# De ruimten die niet meetellen, per stelselgroep, tijdens één blok van
+# `verzamel_niet_meetellende_ruimten`.
+_niet_meetellende_ruimten: ContextVar[dict[str, list[EenhedenRuimte]] | None] = (
+    ContextVar("_niet_meetellende_ruimten", default=None)
+)
+
+
+@contextmanager
+def verzamel_niet_meetellende_ruimten(eenheid: EenhedenEenheid) -> Iterator[None]:
+    """
+    Verzamelt binnen dit blok de ruimten die niet meetellen voor een stelselgroep.
+
+    Aan het eind van het blok geeft de functie per stelselgroep één DEBUG-melding
+    met alle ruimten die niet meetellen. Zonder dit blok meldt
+    `meld_niet_meetellende_ruimte` elke ruimte apart.
+
+    Args:
+        eenheid (EenhedenEenheid): De eenheid die gewaardeerd wordt.
+
+    Yields:
+        None: Het blok waarin de ruimten verzameld worden.
+    """
+    token = _niet_meetellende_ruimten.set({})
+    try:
+        yield
+        for stelselgroep_naam, ruimten in (
+            _niet_meetellende_ruimten.get() or {}
+        ).items():
+            onderwerp = (
+                "1 ruimte telt"
+                if len(ruimten) == 1
+                else f"{len(ruimten)} ruimten tellen"
+            )
+            logger.debug(
+                f"Eenheid ({eenheid.id}): {onderwerp} niet mee voor {stelselgroep_naam}: "
+                + ", ".join(f"'{ruimte.naam}' ({ruimte.id})" for ruimte in ruimten)
+            )
+    finally:
+        _niet_meetellende_ruimten.reset(token)
+
+
+def meld_niet_meetellende_ruimte(
+    ruimte: EenhedenRuimte, stelselgroep: Referentiedata
+) -> None:
+    """
+    Meldt dat een ruimte niet meetelt voor een stelselgroep, omdat de voorwaarde ontbreekt.
+
+    Binnen `verzamel_niet_meetellende_ruimten` onthoudt de functie de ruimte voor
+    één melding per stelselgroep. Daarbuiten geeft de functie direct een
+    DEBUG-melding voor de ruimte.
+
+    Args:
+        ruimte (EenhedenRuimte): De ruimte die niet meetelt.
+        stelselgroep (Referentiedata): De stelselgroep waarvoor de ruimte niet meetelt.
+    """
+    verzameling = _niet_meetellende_ruimten.get()
+    if verzameling is None:
+        logger.debug(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {stelselgroep.naam}"
+        )
+        return
+    verzameling.setdefault(str(stelselgroep.naam), []).append(ruimte)
+
+
 def classificeer_ruimte(ruimte: EenhedenRuimte) -> RuimtesoortReferentiedata | None:
     """
     Classificeert de ruimte volgens het Woningwaarderingstelsel

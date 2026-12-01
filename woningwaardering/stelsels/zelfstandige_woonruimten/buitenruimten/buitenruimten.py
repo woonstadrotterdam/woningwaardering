@@ -140,8 +140,8 @@ class Buitenruimten(Stelselgroep):
         totaal_criteria: dict[WaarderingBuilder, int],
     ) -> Iterator[WaarderingBuilder]:
         if classificeer_ruimte(ruimte) != Ruimtesoort.buitenruimte:
-            logger.debug(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {Woningwaarderingstelselgroep.buitenruimten.naam}."
+            utils.meld_niet_meetellende_ruimte(
+                ruimte, Woningwaarderingstelselgroep.buitenruimten
             )
             return
 

@@ -149,9 +149,7 @@ class Buitenruimten(Stelselgroep):
             WoningwaarderingResultatenWoningwaardering: Punten voor de buitenruimte.
         """
         if classificeer_ruimte(ruimte) != Ruimtesoort.buitenruimte:
-            logger.debug(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {self.stelselgroep.naam}."
-            )
+            utils.meld_niet_meetellende_ruimte(ruimte, self.stelselgroep)
             return
 
         # Type-detailsoorten (PIP, PUP, PBD, PBC) horen altijd in rubriek 10,

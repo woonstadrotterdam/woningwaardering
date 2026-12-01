@@ -11,6 +11,7 @@ from woningwaardering.stelsels.utils import (
     classificeer_ruimte,
     criterium_id_voor_ruimte,
     heeft_vaste_trap,
+    meld_niet_meetellende_ruimte,
     oppervlakte_inclusief_verbonden_kasten,
     rond_af,
     voeg_oppervlakte_kasten_toe_aan_ruimte,
@@ -85,8 +86,8 @@ def waardeer_oppervlakte_van_overige_ruimte(
     waarderingsgroep_builder: WaarderingsgroepBuilder | WaarderingBuilder,
 ) -> list[WaarderingBuilder]:
     if classificeer_ruimte(ruimte) != Ruimtesoort.overige_ruimten:
-        logger.debug(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten.naam}"
+        meld_niet_meetellende_ruimte(
+            ruimte, Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten
         )
         return []
 
