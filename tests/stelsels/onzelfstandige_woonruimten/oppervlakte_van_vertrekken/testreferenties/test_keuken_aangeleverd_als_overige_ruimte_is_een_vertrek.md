@@ -18,7 +18,7 @@ OPPERVLAKTE VAN VERTREKKEN
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'Keuken' (keuken): is aangeleverd als Overige ruimten maar wordt gewaardeerd als Vertrek
+- UserWarning: Ruimte 'Keuken' (keuken) is aangeleverd als Overige ruimten maar wordt gewaardeerd als Vertrek
 
 ## Input
 

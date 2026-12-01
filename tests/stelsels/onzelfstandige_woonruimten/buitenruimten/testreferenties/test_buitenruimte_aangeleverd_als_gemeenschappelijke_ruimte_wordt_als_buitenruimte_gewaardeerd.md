@@ -17,7 +17,7 @@ BUITENRUIMTEN
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'Balkon' (balkon): is aangeleverd als Gemeenschappelijke ruimten en voorzieningen maar wordt gewaardeerd als Buitenruimte
+- UserWarning: Ruimte 'Balkon' (balkon) is aangeleverd als Gemeenschappelijke ruimten en voorzieningen maar wordt gewaardeerd als Buitenruimte
 
 ## Input
 

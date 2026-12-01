@@ -12,7 +12,7 @@ Geen waarderingen voor Keuken.
 
 ## Waarschuwingen
 
-- UserWarning: Eenheid (None): kan niet gewaardeerd worden voor stelselgroep Keuken omdat er geen keuken is gevonden
+- UserWarning: Eenheid (None) kan niet gewaardeerd worden voor stelselgroep Keuken omdat er geen keuken is gevonden
 
 ## Input
 

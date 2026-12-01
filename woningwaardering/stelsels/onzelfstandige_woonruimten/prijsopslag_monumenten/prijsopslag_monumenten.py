@@ -68,7 +68,7 @@ class PrijsopslagMonumenten(Stelselgroep):
         woningwaardering_groep.opslagpercentage = opslagpercentage
 
         logger.info(
-            f"Eenheid ({eenheid.id}): krijgt in totaal {woningwaardering_groep.punten} punten en een opslagpercentage van {opslagpercentage}% voor {self.stelselgroep.naam}"
+            f"Eenheid ({eenheid.id}) krijgt in totaal {woningwaardering_groep.punten} punten en een opslagpercentage van {opslagpercentage}% voor {self.stelselgroep.naam}"
         )
         return woningwaardering_groep
 

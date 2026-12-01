@@ -85,7 +85,7 @@ class Energieprestatie(Stelselgroep):
         if not eenheid.ruimten:
             warnings.warn(f"Eenheid ({eenheid.id}): geen ruimten gevonden")
             logger.info(
-                f"Eenheid ({eenheid.id}): krijgt geen punten voor {self.stelselgroep.naam}"
+                f"Eenheid ({eenheid.id}) krijgt geen punten voor {self.stelselgroep.naam}"
             )
             return waarderingsgroep_builder.build()
 
@@ -151,7 +151,7 @@ class Energieprestatie(Stelselgroep):
         woningwaardering_groep = waarderingsgroep_builder.build()
 
         logger.info(
-            f"Eenheid ({eenheid.id}): krijgt in totaal {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}"
+            f"Eenheid ({eenheid.id}) krijgt in totaal {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}"
         )
 
         return woningwaardering_groep
@@ -268,7 +268,7 @@ class Energieprestatie(Stelselgroep):
         )
 
         logger.info(
-            f"Eenheid ({eenheid.id}): krijgt {woningwaardering.punten} punten op basis van label {label} voor {self.stelselgroep.naam}"
+            f"Eenheid ({eenheid.id}) krijgt {woningwaardering.punten} punten op basis van label {label} voor {self.stelselgroep.naam}"
         )
 
         return woningwaardering
@@ -318,7 +318,7 @@ class Energieprestatie(Stelselgroep):
         )
 
         logger.info(
-            f"Eenheid ({eenheid.id}): krijgt {woningwaardering.punten} punten op basis van bouwjaar {eenheid.bouwjaar} voor {self.stelselgroep.naam}"
+            f"Eenheid ({eenheid.id}) krijgt {woningwaardering.punten} punten op basis van bouwjaar {eenheid.bouwjaar} voor {self.stelselgroep.naam}"
         )
 
         return woningwaardering
@@ -338,11 +338,11 @@ class Energieprestatie(Stelselgroep):
         for ruimte in eenheid.ruimten or []:
             if ruimte.oppervlakte is None:
                 warnings.warn(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen oppervlakte",
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen oppervlakte",
                     UserWarning,
                 )
                 logger.info(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor de oppervlakte van de vertrekken in {self.stelselgroep.naam}"
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor de oppervlakte van de vertrekken in {self.stelselgroep.naam}"
                 )
                 continue
 

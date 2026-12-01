@@ -108,7 +108,7 @@ def _opslag_zorgwoning(
     ):
         if log:
             logger.debug(
-                f"Eenheid ({eenheid.id}): is geen zorgwoning en krijgt dus geen zorgwoningopslag"
+                f"Eenheid ({eenheid.id}) is geen zorgwoning en krijgt dus geen zorgwoningopslag"
             )
         return None
 
@@ -194,7 +194,7 @@ def _opslag_zorgwoning(
 
     if log:
         logger.info(
-            f"Eenheid ({eenheid.id}): is een zorgwoning: {verhoging} punten voor {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
+            f"Eenheid ({eenheid.id}) is een zorgwoning: {verhoging} punten voor {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
         )
 
     return waarderingsgroep_builder.met_onderliggend(
@@ -230,13 +230,13 @@ def _aanbelfunctie_met_video_en_audioverbinding(
     ):
         if log:
             logger.debug(
-                f"Eenheid ({eenheid.id}): heeft geen aanbelfunctie met video en audioverbinding"
+                f"Eenheid ({eenheid.id}) heeft geen aanbelfunctie met video en audioverbinding"
             )
         return None
 
     if log:
         logger.info(
-            f"Eenheid ({eenheid.id}): heeft een aanbelfunctie met video en audioverbinding: 0.25 punt voor {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
+            f"Eenheid ({eenheid.id}) heeft een aanbelfunctie met video en audioverbinding: 0.25 punt voor {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
         )
 
     return waarderingsgroep_builder.met_onderliggend(
@@ -273,7 +273,7 @@ def _laadpalen(
         if krijgt_punten_in_gemeenschappelijke_parkeerruimten(ruimte):
             if log:
                 logger.debug(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): wordt gewaardeerd in {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}: de laadpaal telt daar mee en niet in {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) wordt gewaardeerd in {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}: de laadpaal telt daar mee en niet in {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
                 )
             continue
 
@@ -294,5 +294,5 @@ def _laadpalen(
         )
         if log:
             logger.info(
-                f"Eenheid ({eenheid.id}): heeft {waardering.aantal} {'laadpaal' if waardering.aantal == 1 else 'laadpalen'}: {waardering.punten} punten voor {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
+                f"Eenheid ({eenheid.id}) heeft {waardering.aantal} {'laadpaal' if waardering.aantal == 1 else 'laadpalen'}: {waardering.punten} punten voor {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
             )

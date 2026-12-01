@@ -32,10 +32,10 @@ GEMEENSCHAPPELIJKE VERTREKKEN, OVERIGE RUIMTEN EN VOORZIENINGEN
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'Keuken' (keuken): is aangeleverd als Gemeenschappelijke ruimten en voorzieningen maar wordt gewaardeerd als Vertrek
-- UserWarning: Ruimte 'Keuken' (keuken): is aangeleverd als Gemeenschappelijke ruimten en voorzieningen maar wordt gewaardeerd als Vertrek
-- UserWarning: Ruimte 'Keuken' (keuken): is aangeleverd als Gemeenschappelijke ruimten en voorzieningen maar wordt gewaardeerd als Vertrek
-- UserWarning: Ruimte 'Keuken' (keuken): is aangeleverd als Gemeenschappelijke ruimten en voorzieningen maar wordt gewaardeerd als Vertrek
+- UserWarning: Ruimte 'Keuken' (keuken) is aangeleverd als Gemeenschappelijke ruimten en voorzieningen maar wordt gewaardeerd als Vertrek
+- UserWarning: Ruimte 'Keuken' (keuken) is aangeleverd als Gemeenschappelijke ruimten en voorzieningen maar wordt gewaardeerd als Vertrek
+- UserWarning: Ruimte 'Keuken' (keuken) is aangeleverd als Gemeenschappelijke ruimten en voorzieningen maar wordt gewaardeerd als Vertrek
+- UserWarning: Ruimte 'Keuken' (keuken) is aangeleverd als Gemeenschappelijke ruimten en voorzieningen maar wordt gewaardeerd als Vertrek
 
 ## Input
 

@@ -260,31 +260,31 @@ class Energieprestatie(Stelselgroep):
 
         if pandsoort and not pandsoort.naam:
             warnings.warn(
-                f"Eenheid ({eenheid.id}): heeft een geldige pandsoort, maar de naam is niet gespecificeerd. Voeg {Pandsoort.eengezinswoning.naam} of {Pandsoort.meergezinswoning.naam} toe aan de naam van het 'pandsoort'-attribuut",
+                f"Eenheid ({eenheid.id}) heeft een geldige pandsoort, maar de naam is niet gespecificeerd. Voeg {Pandsoort.eengezinswoning.naam} of {Pandsoort.meergezinswoning.naam} toe aan de naam van het 'pandsoort'-attribuut",
                 UserWarning,
             )
             logger.info(
-                f"Eenheid ({eenheid.id}): krijgt geen punten voor {self.stelselgroep.naam}"
+                f"Eenheid ({eenheid.id}) krijgt geen punten voor {self.stelselgroep.naam}"
             )
             return waarderingsgroep_builder.build()
 
         if not pandsoort:
             warnings.warn(
-                f"Eenheid ({eenheid.id}): heeft geen pandsoort {Pandsoort.eengezinswoning.naam} of {Pandsoort.meergezinswoning.naam} en komt daarom niet in aanmerking voor waardering onder stelselgroep {Woningwaarderingstelselgroep.energieprestatie.naam}",
+                f"Eenheid ({eenheid.id}) heeft geen pandsoort {Pandsoort.eengezinswoning.naam} of {Pandsoort.meergezinswoning.naam} en komt daarom niet in aanmerking voor waardering onder stelselgroep {Woningwaarderingstelselgroep.energieprestatie.naam}",
                 UserWarning,
             )
             logger.info(
-                f"Eenheid ({eenheid.id}): krijgt geen punten voor {self.stelselgroep.naam}"
+                f"Eenheid ({eenheid.id}) krijgt geen punten voor {self.stelselgroep.naam}"
             )
             return waarderingsgroep_builder.build()
 
         if not (energieprestatie or eenheid.bouwjaar):
             warnings.warn(
-                f"Eenheid ({eenheid.id}): heeft geen bruikbare energieprestatie of bouwjaar en komt daarom niet in aanmerking voor waardering onder stelselgroep {Woningwaarderingstelselgroep.energieprestatie.naam}",
+                f"Eenheid ({eenheid.id}) heeft geen bruikbare energieprestatie of bouwjaar en komt daarom niet in aanmerking voor waardering onder stelselgroep {Woningwaarderingstelselgroep.energieprestatie.naam}",
                 UserWarning,
             )
             logger.info(
-                f"Eenheid ({eenheid.id}): krijgt geen punten voor {self.stelselgroep.naam}"
+                f"Eenheid ({eenheid.id}) krijgt geen punten voor {self.stelselgroep.naam}"
             )
             return waarderingsgroep_builder.build()
 
@@ -337,7 +337,7 @@ class Energieprestatie(Stelselgroep):
         woningwaardering_groep = waarderingsgroep_builder.build()
 
         logger.info(
-            f"Eenheid ({eenheid.id}): krijgt in totaal {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}"
+            f"Eenheid ({eenheid.id}) krijgt in totaal {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}"
         )
 
         return woningwaardering_groep

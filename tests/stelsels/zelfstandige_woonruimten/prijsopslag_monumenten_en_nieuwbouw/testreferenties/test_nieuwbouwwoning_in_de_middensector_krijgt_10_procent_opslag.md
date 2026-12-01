@@ -17,8 +17,8 @@ PRIJSOPSLAG MONUMENTEN EN NIEUWBOUW
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'Keuken' (keuken): is een keuken, maar heeft geen aanrecht (of geen aanrecht met een lengte >=1000mm) en mag daardoor niet gewaardeerd worden voor Keuken
-- UserWarning: Eenheid (meergezinswoning_van_79_m2): kan niet gewaardeerd worden voor stelselgroep Keuken omdat er geen keuken is gevonden
+- UserWarning: Ruimte 'Keuken' (keuken) is een keuken, maar heeft geen aanrecht (of geen aanrecht met een lengte >=1000mm) en mag daardoor niet gewaardeerd worden voor Keuken
+- UserWarning: Eenheid (meergezinswoning_van_79_m2) kan niet gewaardeerd worden voor stelselgroep Keuken omdat er geen keuken is gevonden
 - UserWarning: Eenheid (meergezinswoning_van_79_m2): geen bouwjaar gevonden. Kan niet bepalen of woning onder nieuwbouw valt
 
 ## Input

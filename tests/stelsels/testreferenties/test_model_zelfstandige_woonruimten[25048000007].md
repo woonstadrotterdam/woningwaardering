@@ -78,8 +78,8 @@ PUNTEN VOOR DE WOZ-WAARDE
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'Keuken' (Space_29446507): is een keuken, maar heeft geen aanrecht (of geen aanrecht met een lengte >=1000mm) en mag daardoor niet gewaardeerd worden voor Keuken
-- UserWarning: Eenheid (25048000007): kan niet gewaardeerd worden voor stelselgroep Keuken omdat er geen keuken is gevonden
+- UserWarning: Ruimte 'Keuken' (Space_29446507) is een keuken, maar heeft geen aanrecht (of geen aanrecht met een lengte >=1000mm) en mag daardoor niet gewaardeerd worden voor Keuken
+- UserWarning: Eenheid (25048000007) kan niet gewaardeerd worden voor stelselgroep Keuken omdat er geen keuken is gevonden
 
 ## Input
 

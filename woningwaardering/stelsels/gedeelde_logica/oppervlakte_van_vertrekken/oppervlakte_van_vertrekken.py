@@ -36,11 +36,11 @@ def waardeer_oppervlakte_van_vertrek(
 
     if not ruimte.oppervlakte:
         warnings.warn(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen oppervlakte",
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen oppervlakte",
             UserWarning,
         )
         logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam}"
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam}"
         )
         return []
 

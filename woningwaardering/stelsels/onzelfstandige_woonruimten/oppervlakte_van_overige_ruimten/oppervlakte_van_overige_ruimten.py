@@ -128,6 +128,6 @@ class OppervlakteVanOverigeRuimten(Stelselgroep):
             woningwaardering_groep.punten = float(utils.rond_af_op_kwart(punten_uit_m2))
 
         logger.info(
-            f"Eenheid ({eenheid.id}): krijgt in totaal {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}"
+            f"Eenheid ({eenheid.id}) krijgt in totaal {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}"
         )
         return woningwaardering_groep

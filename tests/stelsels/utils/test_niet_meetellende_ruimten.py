@@ -47,4 +47,4 @@ def test_buiten_een_waardering_meldt_de_package_elke_ruimte_apart(
 
     meld_niet_meetellende_ruimte(berging, Woningwaarderingstelselgroep.keuken)
 
-    assert logregels == ["Ruimte 'Berging' (berging): telt niet mee voor Keuken"]
+    assert logregels == ["Ruimte 'Berging' (berging) telt niet mee voor Keuken"]

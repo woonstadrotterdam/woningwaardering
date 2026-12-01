@@ -19,7 +19,7 @@ BUITENRUIMTEN
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'Balkon' (balkon): heeft geen oppervlakte
+- UserWarning: Ruimte 'Balkon' (balkon) heeft geen oppervlakte
 
 ## Input
 

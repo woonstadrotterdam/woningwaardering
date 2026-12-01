@@ -613,7 +613,7 @@ def _waarschuw_als_aangeleverde_soort_afwijkt(
     if resultaat is None:
         return
     warnings.warn(
-        f"Ruimte '{ruimte.naam}' ({ruimte.id}): is aangeleverd als "
+        f"Ruimte '{ruimte.naam}' ({ruimte.id}) is aangeleverd als "
         f"{aangeleverd.naam} maar wordt gewaardeerd als {resultaat.naam}",
         UserWarning,
     )
@@ -680,16 +680,16 @@ def _classificeer_ruimte(
         if ruimte.soort == Ruimtesoort.vertrek:
             if ruimte.detail_soort != Ruimtedetailsoort.zoldervertrek:
                 logger.debug(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): is geen {Ruimtedetailsoort.zoldervertrek.naam} en voldoet daarmee niet aan de afwerkingseisen voor {Ruimtesoort.vertrek.naam}: er wordt gekeken of de ruimte als {Ruimtesoort.overige_ruimten.naam} gewaardeerd kan worden"
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) is geen {Ruimtedetailsoort.zoldervertrek.naam} en voldoet daarmee niet aan de afwerkingseisen voor {Ruimtesoort.vertrek.naam}: er wordt gekeken of de ruimte als {Ruimtesoort.overige_ruimten.naam} gewaardeerd kan worden"
                 )
             elif heeft_vaste_trap(ruimte) and opp_met_kasten >= Decimal("4"):
                 logger.debug(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): is via een vaste trap bereikbaar: Ruimte wordt gewaardeerd als {Ruimtesoort.vertrek.naam}"
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) is via een vaste trap bereikbaar: Ruimte wordt gewaardeerd als {Ruimtesoort.vertrek.naam}"
                 )
                 return Ruimtesoort.vertrek
             else:
                 logger.debug(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): voldoet niet aan de eisen voor {Ruimtesoort.vertrek.naam}: er wordt gekeken of de ruimte als {Ruimtesoort.overige_ruimten.naam} gewaardeerd kan worden"
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) voldoet niet aan de eisen voor {Ruimtesoort.vertrek.naam}: er wordt gekeken of de ruimte als {Ruimtesoort.overige_ruimten.naam} gewaardeerd kan worden"
                 )
 
         # 2.2.2.3 Zolderruimte zonder vaste trap
@@ -706,7 +706,7 @@ def _classificeer_ruimte(
                 return Ruimtesoort.overige_ruimten
 
             logger.debug(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}): voldoet niet aan de eisen voor "
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}) voldoet niet aan de eisen voor "
                 f"{Ruimtesoort.overige_ruimten.naam} (heeft een oppervlakte van minder "
                 "dan 2,00 m²): Ruimte wordt niet gewaardeerd"
             )
@@ -835,7 +835,7 @@ def meld_niet_meetellende_ruimte(
     verzameling = _niet_meetellende_ruimten.get()
     if verzameling is None:
         logger.debug(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {stelselgroep.naam}"
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {stelselgroep.naam}"
         )
         return
     verzameling.setdefault(str(stelselgroep.naam), []).append(ruimte)
@@ -868,26 +868,26 @@ def _classificeer_ruimte_met_meldingen(
     ruimte: EenhedenRuimte,
 ) -> RuimtesoortReferentiedata | None:
     if ruimte.oppervlakte is None:
-        warning_msg = f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen oppervlakte"
+        warning_msg = f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen oppervlakte"
         warnings.warn(warning_msg, UserWarning)
         logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}): kan niet worden geclassificeerd en telt daarom niet mee als vertrek, overige ruimte of buitenruimte"
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) kan niet worden geclassificeerd en telt daarom niet mee als vertrek, overige ruimte of buitenruimte"
         )
         return None
 
     if ruimte.soort is None:
-        warning_msg = f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen soort"
+        warning_msg = f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen soort"
         warnings.warn(warning_msg, UserWarning)
         logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}): kan niet worden geclassificeerd en telt daarom niet mee als vertrek, overige ruimte of buitenruimte"
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) kan niet worden geclassificeerd en telt daarom niet mee als vertrek, overige ruimte of buitenruimte"
         )
         return None
 
     if ruimte.detail_soort is None:
-        warning_msg = f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen detailsoort"
+        warning_msg = f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen detailsoort"
         warnings.warn(warning_msg, UserWarning)
         logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}): kan niet worden geclassificeerd en telt daarom niet mee als vertrek, overige ruimte of buitenruimte"
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) kan niet worden geclassificeerd en telt daarom niet mee als vertrek, overige ruimte of buitenruimte"
         )
         return None
 
@@ -913,7 +913,7 @@ def voeg_oppervlakte_kasten_toe_aan_ruimte(ruimte: EenhedenRuimte) -> str:
     criterium_naam = weergavenaam(ruimte)
 
     if ruimte.detail_soort is None or ruimte.detail_soort is None:
-        message = f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen detailsoort"
+        message = f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen detailsoort"
         warnings.warn(message, UserWarning)
         logger.info(
             f"Ruimte '{ruimte.naam}' ({ruimte.id}): de oppervlakte van de verbonden kasten telt niet mee"
@@ -921,7 +921,7 @@ def voeg_oppervlakte_kasten_toe_aan_ruimte(ruimte: EenhedenRuimte) -> str:
         return criterium_naam
 
     if ruimte.oppervlakte is None:
-        message = f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen oppervlakte"
+        message = f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen oppervlakte"
         warnings.warn(message, UserWarning)
         logger.info(
             f"Ruimte '{ruimte.naam}' ({ruimte.id}): de oppervlakte van de verbonden kasten telt niet mee"

@@ -23,7 +23,7 @@ Een voorbeeld: ONZ meldt "geen WOZ-waarde" als warning en "Laagste puntenaantal 
 Geeft de code verderop al een INFO-melding met het gevolg, dan is een tweede melding niet nodig.
 Een voorbeeld: zonder bruikbaar energielabel meldt de waardering op bouwjaar het gevolg.
 
-Soms is een criterium niet van toepassing omdat de voorwaarde ontbreekt, zoals bij "Eenheid (…): is geen zorgwoning".
+Soms is een criterium niet van toepassing omdat de voorwaarde ontbreekt, zoals bij "Eenheid (…) is geen zorgwoning".
 Gebruik dan `logger.debug`.
 Als een andere beleidsregel het criterium uitsluit, is dat een keuze in de berekening.
 Gebruik dan `logger.info`.
@@ -34,7 +34,9 @@ Tijdens een waardering geeft `Stelsel` per stelselgroep één melding met alle r
 ## Tekst van een melding
 
 - Schrijf de melding in het Nederlands, met de termen uit `GLOSSARY.md` in de root van de repository. Tekst uit een externe library blijft zoals hij is.
-- Gaat de melding over één eenheid of één ruimte? Begin de melding dan met `Eenheid ({eenheid.id}):` of `Ruimte '{ruimte.naam}' ({ruimte.id}):`.
+- Gaat de melding over één eenheid of één ruimte? Begin de melding dan met `Eenheid ({eenheid.id})` of `Ruimte '{ruimte.naam}' ({ruimte.id})`.
+- Begint de tekst na het voorvoegsel met een vervoegd werkwoord, zoals "krijgt", "is" of "heeft"? Dan is de melding een zin: schrijf geen dubbele punt na het voorvoegsel. Een voorbeeld: `Eenheid (…) krijgt in totaal 8.0 punten voor Sanitair`.
+- Begint de tekst anders, bijvoorbeeld met "geen", een getal of een zelfstandig naamwoord? Schrijf dan een dubbele punt na het voorvoegsel. Een voorbeeld: `Eenheid (…): geen WOZ-waarde aangeleverd`.
 - Begin de tekst na het voorvoegsel met een kleine letter, behalve bij een naam, zoals de naam van een stelselgroep.
 - Eindig de melding zonder punt.
 - Schrijf een oppervlakte als `m²`, niet als `m2`.
