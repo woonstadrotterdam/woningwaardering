@@ -102,7 +102,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
                 )
             ):
                 warnings.warn(
-                    f"Eenheid ({eenheid.id}): adres met woonplaatscode of postcode en huisnummer ontbreekt, COROP-gebied kan niet bepaald worden voor gemiddelde WOZ waarde",
+                    f"Eenheid ({eenheid.id}): adres met woonplaatscode of postcode en huisnummer ontbreekt, COROP-gebied kan niet bepaald worden voor gemiddelde WOZ-waarde",
                     UserWarning,
                 )
                 return _niet_waardeerbaar()

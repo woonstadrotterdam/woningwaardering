@@ -684,7 +684,7 @@ def _classificeer_ruimte(
                 )
             elif heeft_vaste_trap(ruimte) and opp_met_kasten >= Decimal("4"):
                 logger.debug(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) is via een vaste trap bereikbaar: Ruimte wordt gewaardeerd als {Ruimtesoort.vertrek.naam}"
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) is via een vaste trap bereikbaar: de ruimte wordt gewaardeerd als {Ruimtesoort.vertrek.naam}"
                 )
                 return Ruimtesoort.vertrek
             else:
@@ -708,7 +708,7 @@ def _classificeer_ruimte(
             logger.debug(
                 f"Ruimte '{ruimte.naam}' ({ruimte.id}) voldoet niet aan de eisen voor "
                 f"{Ruimtesoort.overige_ruimten.naam} (heeft een oppervlakte van minder "
-                "dan 2,00 m²): Ruimte wordt niet gewaardeerd"
+                "dan 2,00 m²): de ruimte wordt niet gewaardeerd"
             )
         return None
 

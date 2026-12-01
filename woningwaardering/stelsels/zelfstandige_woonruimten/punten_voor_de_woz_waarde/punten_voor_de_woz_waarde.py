@@ -156,7 +156,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
         if oppervlakte == 0:
             warnings.warn(
-                f"Eenheid ({eenheid.id}) kan geen punten voor de WOZ waarde berekenen omdat het totaal van de oppervlakte van stelselgroepen {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam} en {Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten.naam} 0 is",
+                f"Eenheid ({eenheid.id}) kan geen punten voor de WOZ-waarde berekenen omdat het totaal van de oppervlakte van stelselgroepen {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam} en {Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten.naam} 0 is",
                 UserWarning,
             )
             return _niet_waardeerbaar()

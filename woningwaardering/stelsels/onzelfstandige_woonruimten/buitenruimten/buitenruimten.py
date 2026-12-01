@@ -194,7 +194,7 @@ class Buitenruimten(Stelselgroep):
             return
 
         logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}): van {ruimte.oppervlakte:.2f}m² telt mee voor {self.stelselgroep.naam}"
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt mee voor {self.stelselgroep.naam} met {ruimte.oppervlakte:.2f}m²"
         )
 
         waardering = WoningwaarderingResultatenWoningwaardering()
