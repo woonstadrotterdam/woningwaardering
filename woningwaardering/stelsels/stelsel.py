@@ -11,6 +11,7 @@ from woningwaardering.stelsels.stelselgroep import (
 from woningwaardering.stelsels.utils import (
     controleer_peildatum,
     normaliseer_ruimte_namen,
+    onthoud_classificaties,
     rond_af,
     rond_af_op_kwart,
     waarschuw_dubbele_ids,
@@ -83,6 +84,15 @@ class Stelsel:
         normaliseer_ruimte_namen(eenheid)
         waarschuw_dubbele_ids(eenheid)
 
+        with onthoud_classificaties():
+            return self._waardeer(eenheid, negeer_stelselgroep=negeer_stelselgroep)
+
+    def _waardeer(
+        self,
+        eenheid: EenhedenEenheid,
+        *,
+        negeer_stelselgroep: WoningwaarderingstelselgroepReferentiedata | None,
+    ) -> WoningwaarderingResultatenWoningwaarderingResultaat:
         resultaat = WoningwaarderingResultatenWoningwaarderingResultaat()
         resultaat.stelsel = self.stelsel
 

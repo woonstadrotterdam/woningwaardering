@@ -1,5 +1,8 @@
 import asyncio
 import warnings
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from importlib.resources import files
@@ -745,9 +748,40 @@ def _classificeer_ruimte(
     return None
 
 
+# De classificatie per ruimte tijdens één waardering. De sleutel is `id(ruimte)`. De
+# waarde bevat ook de ruimte zelf: zo blijft de ruimte bestaan, en kan Python haar id
+# niet aan een ander object geven zolang de cache bestaat.
+_classificaties: ContextVar[
+    dict[int, tuple[EenhedenRuimte, RuimtesoortReferentiedata | None]] | None
+] = ContextVar("_classificaties", default=None)
+
+
+@contextmanager
+def onthoud_classificaties() -> Iterator[None]:
+    """
+    Onthoudt binnen dit blok de classificatie van elke ruimte.
+
+    Meerdere stelselgroepen classificeren dezelfde ruimte. Binnen dit blok
+    classificeert `classificeer_ruimte` elke ruimte één keer, en geeft hij de
+    meldingen van de classificatie dus ook één keer. Is er al een blok actief, dan
+    gebruikt dit blok dezelfde cache.
+    """
+    if _classificaties.get() is not None:
+        yield
+        return
+
+    token = _classificaties.set({})
+    try:
+        yield
+    finally:
+        _classificaties.reset(token)
+
+
 def classificeer_ruimte(ruimte: EenhedenRuimte) -> RuimtesoortReferentiedata | None:
     """
     Classificeert de ruimte volgens het Woningwaarderingstelsel
+
+    Binnen `onthoud_classificaties` classificeert de functie elke ruimte één keer.
 
     Args:
         ruimte (EenhedenRuimte): De ruimte die geclassificeerd moet worden.
@@ -756,7 +790,19 @@ def classificeer_ruimte(ruimte: EenhedenRuimte) -> RuimtesoortReferentiedata | N
         RuimtesoortReferentiedata | None: De classificatie van de ruimte volgens het Woningwaarderingstelsel.
             Geeft `None` terug als de ruimte niet kan worden gewaardeerd.
     """
+    cache = _classificaties.get()
+    if cache is not None and id(ruimte) in cache:
+        return cache[id(ruimte)][1]
 
+    resultaat = _classificeer_ruimte_met_meldingen(ruimte)
+    if cache is not None:
+        cache[id(ruimte)] = (ruimte, resultaat)
+    return resultaat
+
+
+def _classificeer_ruimte_met_meldingen(
+    ruimte: EenhedenRuimte,
+) -> RuimtesoortReferentiedata | None:
     if ruimte.oppervlakte is None:
         warning_msg = f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen oppervlakte"
         warnings.warn(warning_msg, UserWarning)
