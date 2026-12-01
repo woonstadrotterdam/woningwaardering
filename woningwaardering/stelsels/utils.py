@@ -858,34 +858,30 @@ def classificeer_ruimte(ruimte: EenhedenRuimte) -> RuimtesoortReferentiedata | N
     if cache is not None and id(ruimte) in cache:
         return cache[id(ruimte)][1]
 
-    resultaat = _classificeer_ruimte_met_meldingen(ruimte)
+    resultaat = _classificeer_ruimte_zonder_cache(ruimte)
     if cache is not None:
         cache[id(ruimte)] = (ruimte, resultaat)
     return resultaat
 
 
-def _classificeer_ruimte_met_meldingen(
+def _eerste_ontbrekende_veld(**velden: object) -> str | None:
+    """Geef de naam van het eerste veld zonder waarde, of None als elk veld een waarde heeft."""
+    return next((naam for naam, waarde in velden.items() if waarde is None), None)
+
+
+def _classificeer_ruimte_zonder_cache(
     ruimte: EenhedenRuimte,
 ) -> RuimtesoortReferentiedata | None:
-    if ruimte.oppervlakte is None:
-        warning_msg = f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen oppervlakte"
-        warnings.warn(warning_msg, UserWarning)
-        logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) kan niet worden geclassificeerd en telt daarom niet mee als vertrek, overige ruimte of buitenruimte"
+    ontbrekend = _eerste_ontbrekende_veld(
+        oppervlakte=ruimte.oppervlakte,
+        soort=ruimte.soort,
+        detailsoort=ruimte.detail_soort,
+    )
+    if ontbrekend is not None:
+        warnings.warn(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen {ontbrekend}",
+            UserWarning,
         )
-        return None
-
-    if ruimte.soort is None:
-        warning_msg = f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen soort"
-        warnings.warn(warning_msg, UserWarning)
-        logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) kan niet worden geclassificeerd en telt daarom niet mee als vertrek, overige ruimte of buitenruimte"
-        )
-        return None
-
-    if ruimte.detail_soort is None:
-        warning_msg = f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen detailsoort"
-        warnings.warn(warning_msg, UserWarning)
         logger.info(
             f"Ruimte '{ruimte.naam}' ({ruimte.id}) kan niet worden geclassificeerd en telt daarom niet mee als vertrek, overige ruimte of buitenruimte"
         )
@@ -912,17 +908,14 @@ def voeg_oppervlakte_kasten_toe_aan_ruimte(ruimte: EenhedenRuimte) -> str:
 
     criterium_naam = weergavenaam(ruimte)
 
-    if ruimte.detail_soort is None or ruimte.detail_soort is None:
-        message = f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen detailsoort"
-        warnings.warn(message, UserWarning)
-        logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}): de oppervlakte van de verbonden kasten telt niet mee"
+    ontbrekend = _eerste_ontbrekende_veld(
+        detailsoort=ruimte.detail_soort, oppervlakte=ruimte.oppervlakte
+    )
+    if ontbrekend is not None:
+        warnings.warn(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen {ontbrekend}",
+            UserWarning,
         )
-        return criterium_naam
-
-    if ruimte.oppervlakte is None:
-        message = f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen oppervlakte"
-        warnings.warn(message, UserWarning)
         logger.info(
             f"Ruimte '{ruimte.naam}' ({ruimte.id}): de oppervlakte van de verbonden kasten telt niet mee"
         )
