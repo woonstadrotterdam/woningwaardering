@@ -23,7 +23,7 @@ PUNTEN VOOR DE WOZ-WAARDE
 
 ## Waarschuwingen
 
-- UserWarning: Eenheid eenheid: geen WOZ-waarde gevonden met waardepeildatum 01-01-2025 of 01-01-2024
+- UserWarning: Eenheid (eenheid): geen WOZ-waarde gevonden met waardepeildatum 01-01-2025 of 01-01-2024
 
 ## Input
 

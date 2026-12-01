@@ -88,7 +88,7 @@ class GemeenschappelijkeBinnenruimtenGedeeldMetMeerdereAdressen(Stelselgroep):
         woningwaardering_groep = waarderingsgroep_builder.build()
 
         logger.info(
-            f"Eenheid {eenheid.id} krijgt in totaal {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}"
+            f"Eenheid ({eenheid.id}): krijgt in totaal {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}"
         )
         return woningwaardering_groep
 
@@ -113,7 +113,7 @@ class GemeenschappelijkeBinnenruimtenGedeeldMetMeerdereAdressen(Stelselgroep):
         """
         if eenheid.doelgroep == Doelgroep.zorg:
             logger.info(
-                f"Eenheid {eenheid.id} is een zorgwoning en krijgt 3 punten voor {self.stelselgroep.naam}"
+                f"Eenheid ({eenheid.id}): is een zorgwoning en krijgt 3 punten voor {self.stelselgroep.naam}"
             )
             return waarderingsgroep_builder.met_onderliggend(
                 id="zorgwoning",
@@ -121,7 +121,7 @@ class GemeenschappelijkeBinnenruimtenGedeeldMetMeerdereAdressen(Stelselgroep):
                 punten=3.0,
             )
         logger.debug(
-            f"Eenheid {eenheid.id} is geen zorgwoning en krijgt daarvoor geen punten voor {self.stelselgroep.naam}"
+            f"Eenheid ({eenheid.id}): is geen zorgwoning en krijgt daarvoor geen punten voor {self.stelselgroep.naam}"
         )
         return None
 
@@ -225,7 +225,9 @@ class GemeenschappelijkeBinnenruimtenGedeeldMetMeerdereAdressen(Stelselgroep):
 
             for ruimte in groep_ruimten:
                 if ruimte.soort is None:
-                    warnings.warn(f"Geen soort gevonden voor ruimte {ruimte.id}")
+                    warnings.warn(
+                        f"Ruimte '{ruimte.naam}' ({ruimte.id}): geen soort gevonden"
+                    )
                     continue
 
                 if ruimtesoort == Ruimtesoort.vertrek:
@@ -315,7 +317,9 @@ class GemeenschappelijkeBinnenruimtenGedeeldMetMeerdereAdressen(Stelselgroep):
 
         for ruimte in ruimten:
             if ruimte.soort is None:
-                warnings.warn(f"Geen soort gevonden voor ruimte {ruimte.id}")
+                warnings.warn(
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): geen soort gevonden"
+                )
                 continue
             if ruimte.detail_soort is None:
                 continue

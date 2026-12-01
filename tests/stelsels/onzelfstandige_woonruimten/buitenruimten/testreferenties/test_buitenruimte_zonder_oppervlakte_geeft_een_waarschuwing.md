@@ -8,7 +8,7 @@ Geen waarderingen voor Buitenruimten.
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'Balkon' (balkon) heeft geen oppervlakte
+- UserWarning: Ruimte 'Balkon' (balkon): heeft geen oppervlakte
 
 ## Input
 

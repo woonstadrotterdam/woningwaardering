@@ -32,9 +32,9 @@ def setup_timezone() -> None:
 def setup_locale() -> None:
     try:
         locale.setlocale(locale.LC_ALL, "nl_NL.UTF-8")
-        logger.debug(f"Locale set to: {locale.getlocale()}")
+        logger.debug(f"Locale ingesteld op: {locale.getlocale()}")
     except locale.Error as e:
-        logger.warning(f"Failed to set locale: {e}")
+        logger.warning(f"Locale kon niet worden ingesteld: {e}")
 
 
 def handle_unhandled_exception(

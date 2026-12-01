@@ -48,7 +48,7 @@ def waardeer_keuken(
 ) -> list[WaarderingBuilder]:
     if not _is_keuken(ruimte):
         logger.debug(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {Woningwaarderingstelselgroep.keuken.naam}"
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {Woningwaarderingstelselgroep.keuken.naam}"
         )
         return []
 
@@ -126,7 +126,7 @@ def _is_keuken(ruimte: EenhedenRuimte) -> bool:
 
     if not ruimte.detail_soort:
         warnings.warn(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen detailsoort",
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen detailsoort",
             UserWarning,
         )
         return False
@@ -137,7 +137,7 @@ def _is_keuken(ruimte: EenhedenRuimte) -> bool:
     }:
         if not valide_aanrecht:
             warnings.warn(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een keuken, maar heeft geen aanrecht (of geen aanrecht met een lengte >={AANRECHT_MINIMALE_LENGTE_MM}mm) en mag daardoor niet gewaardeerd worden voor {Woningwaarderingstelselgroep.keuken.naam}.",
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}): is een keuken, maar heeft geen aanrecht (of geen aanrecht met een lengte >={AANRECHT_MINIMALE_LENGTE_MM}mm) en mag daardoor niet gewaardeerd worden voor {Woningwaarderingstelselgroep.keuken.naam}.",
                 UserWarning,
             )
             return False  # ruimte is een keuken maar heeft geen valide aanrecht en mag dus niet als keuken gewaardeerd worden
@@ -171,14 +171,14 @@ def _waardeer_aanrecht(
     for element in ruimte.bouwkundige_elementen or []:
         if not element.detail_soort:
             warnings.warn(
-                f"Bouwkundig element {element.id} heeft geen detailsoort en kan daardoor niet gewaardeerd worden.",
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}): bouwkundig element {element.id} heeft geen detailsoort en kan daardoor niet gewaardeerd worden.",
                 UserWarning,
             )
             continue
         if element.detail_soort == Bouwkundigelementdetailsoort.aanrecht:
             if not element.lengte:
                 warnings.warn(
-                    f"{Bouwkundigelementdetailsoort.aanrecht.naam} {element.id} heeft geen lengte en kan daardoor niet gewaardeerd worden.",
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): {Bouwkundigelementdetailsoort.aanrecht.naam} {element.id} heeft geen lengte en kan daardoor niet gewaardeerd worden.",
                     UserWarning,
                 )
                 continue

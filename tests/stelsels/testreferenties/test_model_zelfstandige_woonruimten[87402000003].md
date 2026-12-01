@@ -78,8 +78,8 @@ PUNTEN VOOR DE WOZ-WAARDE
 ## Waarschuwingen
 
 - UserWarning: Eenheid (87402000003): 'energieprestaties' is None
-- UserWarning: Ruimte 'Keuken' (Space_29509926) is een keuken, maar heeft geen aanrecht (of geen aanrecht met een lengte >=1000mm) en mag daardoor niet gewaardeerd worden voor Keuken.
-- UserWarning: Eenheid (87402000003) kan niet gewaardeerd worden voor stelselgroep Keuken omdat er geen keuken is gevonden.
+- UserWarning: Ruimte 'Keuken' (Space_29509926): is een keuken, maar heeft geen aanrecht (of geen aanrecht met een lengte >=1000mm) en mag daardoor niet gewaardeerd worden voor Keuken.
+- UserWarning: Eenheid (87402000003): kan niet gewaardeerd worden voor stelselgroep Keuken omdat er geen keuken is gevonden.
 
 ## Input
 

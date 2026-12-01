@@ -8,7 +8,7 @@ Geen waarderingen voor Gemeenschappelijke parkeerruimten.
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'Parkeerplek' (parkeerplek) heeft geen oppervlakte
+- UserWarning: Ruimte 'Parkeerplek' (parkeerplek): heeft geen oppervlakte
 
 ## Input
 

@@ -18,7 +18,7 @@ GEMEENSCHAPPELIJKE PARKEERRUIMTEN
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'Parkeerplek buiten behorend bij complex' (parkeerplek_buiten_behorend_bij_complex) heeft geen 'gedeeld_met_aantal_adressen'. De waardering gaat uit van 1 (niet gedeeld). Zet 'gedeeld_met_aantal_adressen' >= 2 wanneer de ruimte gedeeld is.
+- UserWarning: Ruimte 'Parkeerplek buiten behorend bij complex' (parkeerplek_buiten_behorend_bij_complex): heeft geen 'gedeeld_met_aantal_adressen'. De waardering gaat uit van 1 (niet gedeeld). Zet 'gedeeld_met_aantal_adressen' >= 2 wanneer de ruimte gedeeld is.
 
 ## Input
 

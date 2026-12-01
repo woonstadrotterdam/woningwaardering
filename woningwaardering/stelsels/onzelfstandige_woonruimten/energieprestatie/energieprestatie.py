@@ -150,7 +150,7 @@ class Energieprestatie(Stelselgroep):
         woningwaardering_groep = waarderingsgroep_builder.build()
 
         logger.info(
-            f"Eenheid ({eenheid.id}) krijgt in totaal {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}"
+            f"Eenheid ({eenheid.id}): krijgt in totaal {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}"
         )
 
         return woningwaardering_groep
@@ -224,7 +224,7 @@ class Energieprestatie(Stelselgroep):
             ]
             if len(filtered_df) != 1:
                 raise ValueError(
-                    f"Eenheid ({eenheid.id}): lookup-table gefaald voor energie-index {energie_index} voor {self.stelselgroep.naam}."
+                    f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor energie-index {energie_index} voor {self.stelselgroep.naam}."
                 )
 
             waarderings_label_index = filtered_df["Label"].values[0]
@@ -256,7 +256,7 @@ class Energieprestatie(Stelselgroep):
         filtered_df = df[(df["Label"] == waarderings_label)]
         if len(filtered_df) != 1:
             raise ValueError(
-                f"Eenheid ({eenheid.id}): lookup-table gefaald voor label {waarderings_label} voor {self.stelselgroep.naam}."
+                f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor label {waarderings_label} voor {self.stelselgroep.naam}."
             )
 
         punten_per_m2 = filtered_df["PuntenPerM2"].values[0]
@@ -301,7 +301,7 @@ class Energieprestatie(Stelselgroep):
         ]
         if len(filtered_df) != 1:
             raise ValueError(
-                f"Eenheid ({eenheid.id}): lookup-table gefaald voor bouwjaar {eenheid.bouwjaar} voor {self.stelselgroep.naam}."
+                f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor bouwjaar {eenheid.bouwjaar} voor {self.stelselgroep.naam}."
             )
 
         punten_per_m2 = filtered_df["PuntenPerM2"].values[0]
@@ -337,7 +337,7 @@ class Energieprestatie(Stelselgroep):
         for ruimte in eenheid.ruimten or []:
             if ruimte.oppervlakte is None:
                 warnings.warn(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen oppervlakte.",
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen oppervlakte.",
                     UserWarning,
                 )
                 continue

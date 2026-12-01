@@ -114,7 +114,7 @@ def monument_correctie(
     correctie_punten = minimum_punten - Decimal(str(punten))
 
     logger.info(
-        f"Eenheid ({eenheid.id}) is een monument: waardering voor {Woningwaarderingstelselgroep.energieprestatie.naam} is minimaal {minimum_punten} punten."
+        f"Eenheid ({eenheid.id}): is een monument: waardering voor {Woningwaarderingstelselgroep.energieprestatie.naam} is minimaal {minimum_punten} punten."
     )
     return waarderingsgroep_builder.met_onderliggend(
         id="correctie_monument",
@@ -196,7 +196,7 @@ def energieprestatie_met_geldig_label(
         ]
         if ontbrekende_attributen:
             logger.debug(
-                f"Eenheid ({eenheid.id}) mist energieprestatie attributen: {', '.join(ontbrekende_attributen)}."
+                f"Eenheid ({eenheid.id}): mist energieprestatie attributen: {', '.join(ontbrekende_attributen)}."
             )
             continue
 
@@ -250,7 +250,7 @@ def energieprestatie_met_geldig_label(
 
         logger.debug(f"Eenheid ({eenheid.id}): geldige energieprestatie gevonden.")
         logger.debug(
-            f"Energieprestatie: id={energieprestatie.id} soort={energieprestatie.soort.naam if energieprestatie.soort else None}"
+            f"Eenheid ({eenheid.id}): energieprestatie: id={energieprestatie.id} soort={energieprestatie.soort.naam if energieprestatie.soort else None}"
             f" status={energieprestatie.status.naam if energieprestatie.status else None}"
             f" label={energieprestatie.label.naam if energieprestatie.label else None}"
             f" waarde={energieprestatie.waarde} begindatum={energieprestatie.begindatum}"

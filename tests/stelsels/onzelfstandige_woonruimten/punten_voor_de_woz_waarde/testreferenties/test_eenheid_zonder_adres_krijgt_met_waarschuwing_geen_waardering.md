@@ -8,7 +8,7 @@ Geen waarderingen voor Punten voor de WOZ-waarde.
 
 ## Waarschuwingen
 
-- UserWarning: Eenheid eenheid: adres met woonplaatscode of postcode en huisnummer ontbreekt, COROP-gebied kan niet bepaald worden voor gemiddelde WOZ waarde
+- UserWarning: Eenheid (eenheid): adres met woonplaatscode of postcode en huisnummer ontbreekt, COROP-gebied kan niet bepaald worden voor gemiddelde WOZ waarde
 
 ## Input
 

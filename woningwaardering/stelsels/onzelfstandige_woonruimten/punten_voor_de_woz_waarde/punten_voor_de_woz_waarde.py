@@ -73,11 +73,11 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
         if woz_eenheid is None:
             warnings.warn(
-                f"Eenheid {eenheid.id}: {ontbrekende_relevante_woz_toelichting(eenheid, self.peildatum)}",
+                f"Eenheid ({eenheid.id}): {ontbrekende_relevante_woz_toelichting(eenheid, self.peildatum)}",
                 UserWarning,
             )
             logger.info(
-                f"Eenheid {eenheid.id}: geen WOZ-waarde bekend. Laagste puntenaantal voor de WOZ-waarde wordt toegepast (10 punten)."
+                f"Eenheid ({eenheid.id}): geen WOZ-waarde bekend. Laagste puntenaantal voor de WOZ-waarde wordt toegepast (10 punten)."
             )
             punten = 10.0
             waarderingsgroep_builder.met_onderliggend(
@@ -99,7 +99,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
                 )
             ):
                 warnings.warn(
-                    f"Eenheid {eenheid.id}: adres met woonplaatscode of postcode en huisnummer ontbreekt, COROP-gebied kan niet bepaald worden voor gemiddelde WOZ waarde",
+                    f"Eenheid ({eenheid.id}): adres met woonplaatscode of postcode en huisnummer ontbreekt, COROP-gebied kan niet bepaald worden voor gemiddelde WOZ waarde",
                     UserWarning,
                 )
                 return _niet_waardeerbaar()
@@ -112,7 +112,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
             if gebruiksoppervlakte is None or gebruiksoppervlakte == 0:
                 warnings.warn(
-                    f"Eenheid {eenheid.id}: geen bruikbare gebruiksoppervlakte van het verblijfsobject gevonden. Dit dient gespecificeerd te worden in het attribuut 'adresseerbaar_object_basisregistratie.bag_gebruikers_oppervlakte' op de eenheid. Kan punten voor de WOZ-waarde niet bepalen.",
+                    f"Eenheid ({eenheid.id}): geen bruikbare gebruiksoppervlakte van het verblijfsobject gevonden. Dit dient gespecificeerd te worden in het attribuut 'adresseerbaar_object_basisregistratie.bag_gebruikers_oppervlakte' op de eenheid. Kan punten voor de WOZ-waarde niet bepalen.",
                     UserWarning,
                 )
                 return _niet_waardeerbaar()
@@ -121,7 +121,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
             if woonplaats is None or woonplaats.code is None:
                 warnings.warn(
-                    f"Eenheid {eenheid.id}: Geen woonplaats gevonden voor adres {adres}. Kan punten voor de WOZ-waarde niet bepalen.",
+                    f"Eenheid ({eenheid.id}): Geen woonplaats gevonden voor adres {adres}. Kan punten voor de WOZ-waarde niet bepalen.",
                     UserWarning,
                 )
                 return _niet_waardeerbaar()
@@ -130,13 +130,13 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
             if corop_gebied is None:
                 warnings.warn(
-                    f"Eenheid {eenheid.id}: Geen COROP-gebied gevonden voor woonplaats {woonplaats.naam} met woonplaatscode {woonplaats.code}. Kan punten voor de WOZ-waarde niet bepalen.",
+                    f"Eenheid ({eenheid.id}): Geen COROP-gebied gevonden voor woonplaats {woonplaats.naam} met woonplaatscode {woonplaats.code}. Kan punten voor de WOZ-waarde niet bepalen.",
                     UserWarning,
                 )
                 return _niet_waardeerbaar()
 
             logger.debug(
-                f"Eenheid {eenheid.id} met woonplaats {woonplaats.naam} ligt in COROP-gebied {corop_gebied['naam']}"
+                f"Eenheid ({eenheid.id}): woonplaats {woonplaats.naam} ligt in COROP-gebied {corop_gebied['naam']}"
             )
 
             gemiddelde_woz_waarde_per_m2 = self._gemiddelde_woz_voor_corop_gebied(
@@ -145,7 +145,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
             if gemiddelde_woz_waarde_per_m2 is None:
                 warnings.warn(
-                    f"Eenheid {eenheid.id}: Geen gemiddelde WOZ-waarde gevonden voor COROP-gebied {corop_gebied}. Kan punten voor de WOZ-waarde niet bepalen.",
+                    f"Eenheid ({eenheid.id}): Geen gemiddelde WOZ-waarde gevonden voor COROP-gebied {corop_gebied}. Kan punten voor de WOZ-waarde niet bepalen.",
                     UserWarning,
                 )
                 return _niet_waardeerbaar()
@@ -156,13 +156,13 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             ) * 100
 
             logger.debug(
-                f"Gemiddelde WOZ-waarde per m² voor {corop_gebied['naam']}: {gemiddelde_woz_waarde_per_m2}"
+                f"Eenheid ({eenheid.id}): gemiddelde WOZ-waarde per m² voor {corop_gebied['naam']}: {gemiddelde_woz_waarde_per_m2}"
             )
             logger.debug(
-                f"Eenheid {eenheid.id}: WOZ-waarde per m²: {woz_waarde_per_m2}"
+                f"Eenheid ({eenheid.id}): WOZ-waarde per m²: {woz_waarde_per_m2}"
             )
             logger.debug(
-                f"Eenheid {eenheid.id}: verschil percentage WOZ-waarde per m² en gemiddelde WOZ-waarde per m² voor {corop_gebied['naam']}: {verschil_percentage}%"
+                f"Eenheid ({eenheid.id}): verschil percentage WOZ-waarde per m² en gemiddelde WOZ-waarde per m² voor {corop_gebied['naam']}: {verschil_percentage}%"
             )
 
             # De puntentoekenning is als volgt.
@@ -172,7 +172,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
                 # in het COROP-gebied waarbinnen de woning is gelegen.
                 punten = 14.0
                 logger.info(
-                    f"Eenheid {eenheid.id}: WOZ-waarde per m² (€{woz_waarde_per_m2:.0f}) is meer dan 10% hoger dan gemiddelde WOZ-waarde per m² (€{gemiddelde_woz_waarde_per_m2:.0f}) voor {corop_gebied['naam']}. {punten} punten voor {self.stelselgroep.naam}"
+                    f"Eenheid ({eenheid.id}): WOZ-waarde per m² (€{woz_waarde_per_m2:.0f}) is meer dan 10% hoger dan gemiddelde WOZ-waarde per m² (€{gemiddelde_woz_waarde_per_m2:.0f}) voor {corop_gebied['naam']}. {punten} punten voor {self.stelselgroep.naam}"
                 )
             elif verschil_percentage >= -10:
                 # 12 punten wanneer de WOZ-waarde per m² gebruiksoppervlakte maximaal 10% hoger
@@ -180,7 +180,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
                 # woningen in het COROP-gebied waarbinnen de woning is gelegen.
                 punten = 12.0
                 logger.info(
-                    f"Eenheid {eenheid.id}: WOZ-waarde per m² (€{woz_waarde_per_m2:.0f}) is maximaal 10% hoger of lager dan gemiddelde WOZ-waarde per m² (€{gemiddelde_woz_waarde_per_m2:.0f}) voor {corop_gebied['naam']}. {punten} punten voor {self.stelselgroep.naam}"
+                    f"Eenheid ({eenheid.id}): WOZ-waarde per m² (€{woz_waarde_per_m2:.0f}) is maximaal 10% hoger of lager dan gemiddelde WOZ-waarde per m² (€{gemiddelde_woz_waarde_per_m2:.0f}) voor {corop_gebied['naam']}. {punten} punten voor {self.stelselgroep.naam}"
                 )
             else:
                 # 10 punten wanneer de WOZ-waarde per m² gebruiksoppervlakte meer dan 10% lager
@@ -188,7 +188,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
                 # in het COROP-gebied waarbinnen de woning is gelegen.
                 punten = 10.0
                 logger.info(
-                    f"Eenheid {eenheid.id}: WOZ-waarde per m² (€{woz_waarde_per_m2:.0f}) is meer dan 10% lager dan gemiddelde WOZ-waarde per m² (€{gemiddelde_woz_waarde_per_m2:.0f}) voor {corop_gebied['naam']}. {punten} punten voor {self.stelselgroep.naam}"
+                    f"Eenheid ({eenheid.id}): WOZ-waarde per m² (€{woz_waarde_per_m2:.0f}) is meer dan 10% lager dan gemiddelde WOZ-waarde per m² (€{gemiddelde_woz_waarde_per_m2:.0f}) voor {corop_gebied['naam']}. {punten} punten voor {self.stelselgroep.naam}"
                 )
 
             puntenwaardering = waarderingsgroep_builder.met_onderliggend(
@@ -225,7 +225,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         woningwaardering_groep = waarderingsgroep_builder.build()
 
         logger.info(
-            f"Eenheid ({eenheid.id}) krijgt in totaal {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}"
+            f"Eenheid ({eenheid.id}): krijgt in totaal {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}"
         )
         return woningwaardering_groep
 

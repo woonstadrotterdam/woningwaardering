@@ -162,7 +162,7 @@ def waardeer_sanitair(
     wastafel_uitzonderingsruimte: EenhedenRuimte | None = None,
 ) -> list[WaarderingBuilder]:
     if ruimte.detail_soort is None:
-        warnings.warn(f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen detailsoort.")
+        warnings.warn(f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen detailsoort.")
         return []
 
     ruimte_criterium = waarderingsgroep_builder.met_subgroep(
@@ -575,7 +575,7 @@ def _waardeer_installaties(
                         if correctie < 0:
                             totaal_punten_voorzieningen += correctie
                             logger.info(
-                                f"Ruimte '{ruimte.naam}' ({ruimte.id}) correctie voor {installatiesoort.naam} van {correctie} punten in {Woningwaarderingstelselgroep.sanitair.naam}."
+                                f"Ruimte '{ruimte.naam}' ({ruimte.id}): correctie voor {installatiesoort.naam} van {correctie} punten in {Woningwaarderingstelselgroep.sanitair.naam}."
                             )
                             yield voorzieningen_criterium.met_onderliggend(
                                 id=f"max_punten_{installatiesoort.name}",
@@ -602,7 +602,7 @@ def _waardeer_installaties(
                         if correctie < 0:
                             totaal_punten_voorzieningen += correctie
                             logger.info(
-                                f"Ruimte '{ruimte.naam}' ({ruimte.id}) correctie voor {installatiesoort.naam} van {correctie} punten want er zijn meer dan 2x zoveel stopcontacten ({aantal}) als wastafels ({totaal_aantal_wastafels})."
+                                f"Ruimte '{ruimte.naam}' ({ruimte.id}): correctie voor {installatiesoort.naam} van {correctie} punten want er zijn meer dan 2x zoveel stopcontacten ({aantal}) als wastafels ({totaal_aantal_wastafels})."
                             )
                             yield voorzieningen_criterium.met_onderliggend(
                                 id=f"max_{Installatiesoort.stopcontact_bij_wastafel.name}",

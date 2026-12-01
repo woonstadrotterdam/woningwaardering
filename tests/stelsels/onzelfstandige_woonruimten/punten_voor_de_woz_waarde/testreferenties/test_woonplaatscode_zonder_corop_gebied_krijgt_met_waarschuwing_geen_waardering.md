@@ -8,7 +8,7 @@ Geen waarderingen voor Punten voor de WOZ-waarde.
 
 ## Waarschuwingen
 
-- UserWarning: Eenheid eenheid: Geen COROP-gebied gevonden voor woonplaats Rotjeknor met woonplaatscode 0100. Kan punten voor de WOZ-waarde niet bepalen.
+- UserWarning: Eenheid (eenheid): Geen COROP-gebied gevonden voor woonplaats Rotjeknor met woonplaatscode 0100. Kan punten voor de WOZ-waarde niet bepalen.
 
 ## Input
 

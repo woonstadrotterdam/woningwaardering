@@ -8,7 +8,7 @@ Geen waarderingen voor Punten voor de WOZ-waarde.
 
 ## Waarschuwingen
 
-- UserWarning: Eenheid eenheid: geen bruikbare gebruiksoppervlakte van het verblijfsobject gevonden. Dit dient gespecificeerd te worden in het attribuut 'adresseerbaar_object_basisregistratie.bag_gebruikers_oppervlakte' op de eenheid. Kan punten voor de WOZ-waarde niet bepalen.
+- UserWarning: Eenheid (eenheid): geen bruikbare gebruiksoppervlakte van het verblijfsobject gevonden. Dit dient gespecificeerd te worden in het attribuut 'adresseerbaar_object_basisregistratie.bag_gebruikers_oppervlakte' op de eenheid. Kan punten voor de WOZ-waarde niet bepalen.
 
 ## Input
 

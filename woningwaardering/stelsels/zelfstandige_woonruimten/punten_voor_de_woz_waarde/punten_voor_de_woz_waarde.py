@@ -99,7 +99,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
         if not woningwaardering_resultaat or not woningwaardering_resultaat.groepen:
             logger.debug(
-                "Geen woningwaardering resultaat gevonden: Woningwaarderingresultaat wordt aangemaakt"
+                f"Eenheid ({eenheid.id}): geen woningwaarderingresultaat gevonden; het woningwaarderingresultaat wordt aangemaakt"
             )
             # Inline: ZelfstandigeWoonruimten importeert deze stelselgroep (circulaire import).
             from woningwaardering.stelsels.zelfstandige_woonruimten.zelfstandige_woonruimten import (  # noqa: PLC0415
@@ -139,7 +139,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         ]
         if len(filtered) == 0:
             raise ValueError(
-                f"Eenheid ({eenheid.id}): lookup-table gefaald voor peildatum {waardepeildatum} voor {self.stelselgroep.naam}."
+                f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor peildatum {waardepeildatum} voor {self.stelselgroep.naam}."
             )
         # Neem de meest recente datum die kleiner of gelijk is aan de waardepeildatum
         factoren = filtered.nlargest(1, "Peildatum")
@@ -251,7 +251,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         woningwaardering_groep = waarderingsgroep_builder.build()
 
         logger.info(
-            f"Eenheid ({eenheid.id}) krijgt in totaal {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}"
+            f"Eenheid ({eenheid.id}): krijgt in totaal {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}"
         )
 
         return woningwaardering_groep
@@ -338,7 +338,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             # woning."
             if waardering_zonder_cap > 186 and waardering_met_cap < 187:
                 logger.info(
-                    f"Eenheid ({eenheid.id}) wordt gewaardeerd met 186 punten totaal door de cap op de WOZ voor {self.stelselgroep.naam}"
+                    f"Eenheid ({eenheid.id}): wordt gewaardeerd met 186 punten totaal door de cap op de WOZ voor {self.stelselgroep.naam}"
                 )
                 correctie_punten = Decimal("186") - totaal_kwartpunten_zonder_cap
                 waarderingsgroep_builder.met_onderliggend(
@@ -348,7 +348,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
                 )
             else:
                 logger.info(
-                    f"Eenheid ({eenheid.id}) wordt gewaardeerd met maximaal 33% van het totale puntenaantal van de eenheid door de cap op de WOZ voor {self.stelselgroep.naam}"
+                    f"Eenheid ({eenheid.id}): wordt gewaardeerd met maximaal 33% van het totale puntenaantal van de eenheid door de cap op de WOZ voor {self.stelselgroep.naam}"
                 )
                 waarderingsgroep_builder.met_onderliggend(
                     id=MAXIMERING_WOZ_PUNTEN_ID,
@@ -386,7 +386,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
         if waardering_zonder_cap < drempel_cap_woz:
             logger.debug(
-                f"Cap op op de WOZ wordt niet toegepast omdat het totaal aantal punten minder is dan {drempel_cap_woz}."
+                f"Eenheid ({eenheid.id}): cap op de WOZ wordt niet toegepast omdat het totaal aantal punten minder is dan {drempel_cap_woz}."
             )
             return None
 
@@ -416,7 +416,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         # ten hoogste 33%, wordt het aantal punten voor de WOZ-waarde afgerond naar
         # beneden op hele punten.
         correctiepunten = capped_woz_punten - Decimal(str(woz_punten))
-        logger.debug(f"Cap punten: {correctiepunten}")
+        logger.debug(f"Eenheid ({eenheid.id}): cap punten: {correctiepunten}")
         afrondingscorrectie = min(
             (
                 utils.rond_af(capped_woz_punten, 0, rounding=ROUND_DOWN)
@@ -424,7 +424,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             ),
             Decimal(0.0),
         )
-        logger.debug(f"Afronding punten: {afrondingscorrectie}")
+        logger.debug(f"Eenheid ({eenheid.id}): afronding punten: {afrondingscorrectie}")
 
         return correctiepunten + afrondingscorrectie
 
@@ -450,7 +450,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         ]
         if len(filtered_df) == 0:
             raise ValueError(
-                f"Lookup-table gefaald voor peildatum {self.peildatum} voor {self.stelselgroep.naam}."
+                f"Lookuptabel geeft geen resultaat voor peildatum {self.peildatum} voor {self.stelselgroep.naam}."
             )
         # Neem de hoogste datum die kleiner of gelijk is aan de peildatum
         filtered_df = filtered_df.sort_values("Peildatum", ascending=False).head(1)

@@ -29,13 +29,13 @@ def waardeer_oppervlakte_van_vertrek(
 ) -> list[WaarderingBuilder]:
     if not classificeer_ruimte(ruimte) == Ruimtesoort.vertrek:
         logger.debug(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam}"
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam}"
         )
         return []
 
     if not ruimte.oppervlakte:
         warnings.warn(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen oppervlakte",
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen oppervlakte",
             UserWarning,
         )
         return []
@@ -44,7 +44,7 @@ def waardeer_oppervlakte_van_vertrek(
     oppervlakte_met_kasten = oppervlakte_inclusief_verbonden_kasten(ruimte)
 
     logger.info(
-        f"Ruimte '{ruimte.naam}' ({ruimte.id}) van {oppervlakte_met_kasten:.2f}m2 "
+        f"Ruimte '{ruimte.naam}' ({ruimte.id}): van {oppervlakte_met_kasten:.2f}m2 "
         f"telt mee voor {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam}"
     )
 

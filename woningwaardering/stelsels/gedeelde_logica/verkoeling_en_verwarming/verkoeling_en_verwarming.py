@@ -175,7 +175,7 @@ def _waardeer_verwarmde_overige_ruimte(
         [r for r in ruimten if _is_verwarmde_overige_of_verkeersruimte(r)]
     ):
         logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt als verwarmde overige- of verkeersruimte mee voor {Woningwaarderingstelselgroep.verkoeling_en_verwarming.naam}"
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt als verwarmde overige- of verkeersruimte mee voor {Woningwaarderingstelselgroep.verkoeling_en_verwarming.naam}"
         )
         yield (
             ruimte,
@@ -232,11 +232,11 @@ def _waardeer_verkoeld_en_of_verwarmd_vertrek(
             naam = f"{naam} met open keuken"
 
         logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt als verwarmd vertrek mee voor {Woningwaarderingstelselgroep.verkoeling_en_verwarming.naam}"
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt als verwarmd vertrek mee voor {Woningwaarderingstelselgroep.verkoeling_en_verwarming.naam}"
         )
         if open_keuken is not None:
             logger.info(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt ook als open keuken mee voor {Woningwaarderingstelselgroep.verkoeling_en_verwarming.naam}"
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt ook als open keuken mee voor {Woningwaarderingstelselgroep.verkoeling_en_verwarming.naam}"
             )
         yield (
             ruimte,
@@ -251,7 +251,7 @@ def _waardeer_verkoeld_en_of_verwarmd_vertrek(
             gedeeld = _ruimte_gedeeld(ruimte)
             totaal_punten_verkoeld[gedeeld] += 1
             logger.info(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt als verkoeld vertrek mee voor {Woningwaarderingstelselgroep.verkoeling_en_verwarming.naam}"
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt als verkoeld vertrek mee voor {Woningwaarderingstelselgroep.verkoeling_en_verwarming.naam}"
             )
             yield (
                 ruimte,

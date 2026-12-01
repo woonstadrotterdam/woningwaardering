@@ -86,7 +86,7 @@ def waardeer_oppervlakte_van_overige_ruimte(
 ) -> list[WaarderingBuilder]:
     if classificeer_ruimte(ruimte) != Ruimtesoort.overige_ruimten:
         logger.debug(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten.naam}"
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten.naam}"
         )
         return []
 
@@ -94,7 +94,7 @@ def waardeer_oppervlakte_van_overige_ruimte(
     oppervlakte_met_kasten = oppervlakte_inclusief_verbonden_kasten(ruimte)
 
     logger.info(
-        f"Ruimte '{ruimte.naam}' ({ruimte.id}) van {oppervlakte_met_kasten:.2f}m2 "
+        f"Ruimte '{ruimte.naam}' ({ruimte.id}): van {oppervlakte_met_kasten:.2f}m2 "
         f"telt mee voor {Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten.naam}"
     )
 
