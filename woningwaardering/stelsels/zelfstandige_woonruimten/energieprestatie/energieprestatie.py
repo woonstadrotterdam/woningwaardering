@@ -258,16 +258,6 @@ class Energieprestatie(Stelselgroep):
             else None
         )
 
-        if pandsoort and not pandsoort.naam:
-            warnings.warn(
-                f"Eenheid ({eenheid.id}) heeft een geldige pandsoort, maar de naam is niet gespecificeerd. Voeg {Pandsoort.eengezinswoning.naam} of {Pandsoort.meergezinswoning.naam} toe aan de naam van het 'pandsoort'-attribuut",
-                UserWarning,
-            )
-            logger.info(
-                f"Eenheid ({eenheid.id}) krijgt geen punten voor {self.stelselgroep.naam}"
-            )
-            return waarderingsgroep_builder.build()
-
         if not pandsoort:
             warnings.warn(
                 f"Eenheid ({eenheid.id}) heeft geen pandsoort {Pandsoort.eengezinswoning.naam} of {Pandsoort.meergezinswoning.naam} en komt daarom niet in aanmerking voor waardering onder stelselgroep {Woningwaarderingstelselgroep.energieprestatie.naam}",

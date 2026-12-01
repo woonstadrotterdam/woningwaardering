@@ -224,12 +224,6 @@ class GemeenschappelijkeBinnenruimtenGedeeldMetMeerdereAdressen(Stelselgroep):
                 detail_bovenliggende = subgroep
 
             for ruimte in groep_ruimten:
-                if ruimte.soort is None:
-                    warnings.warn(
-                        f"Ruimte '{ruimte.naam}' ({ruimte.id}): geen soort gevonden"
-                    )
-                    continue
-
                 if ruimtesoort == Ruimtesoort.vertrek:
                     waardeer_oppervlakte_van_vertrek(
                         ruimte,

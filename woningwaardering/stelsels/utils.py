@@ -908,16 +908,6 @@ def voeg_oppervlakte_kasten_toe_aan_ruimte(ruimte: EenhedenRuimte) -> str:
 
     criterium_naam = weergavenaam(ruimte)
 
-    ontbrekend = _eerste_ontbrekende_veld(
-        detailsoort=ruimte.detail_soort, oppervlakte=ruimte.oppervlakte
-    )
-    if ontbrekend is not None:
-        warnings.warn(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen {ontbrekend}",
-            UserWarning,
-        )
-        return criterium_naam
-
     # Van vaste kasten wordt de netto oppervlakte bepaald
     # en bij de oppervlakte van de betreffende ruimte opgeteld.
     # Een kast waarvan de deur uitkomt op een
