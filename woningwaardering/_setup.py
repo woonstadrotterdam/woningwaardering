@@ -60,7 +60,6 @@ def initialize() -> None:
     setup_locale()
     setup_timezone()
     sys.excepthook = handle_unhandled_exception
-    warnings.simplefilter("once", UserWarning)  # TODO: bepalen of dit wenselijk is
     warnings.simplefilter("error", UserWarning)
     # Toon package-DeprecationWarnings (bijv. verouderde input-aliassen) zonder
     # ze tot error te promoveren — in tegenstelling tot UserWarning.
