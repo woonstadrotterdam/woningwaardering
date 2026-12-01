@@ -33,6 +33,10 @@ Tijdens een waardering geeft `Stelsel` per stelselgroep één melding met alle r
 
 - Schrijf de melding in het Nederlands, met de termen uit `GLOSSARY.md` in de root van de repository. Tekst uit een externe library blijft zoals hij is.
 - Gaat de melding over één eenheid of één ruimte? Begin de melding dan met `Eenheid ({eenheid.id}):` of `Ruimte '{ruimte.naam}' ({ruimte.id}):`.
+- Begin de tekst na het voorvoegsel met een kleine letter, behalve bij een naam, zoals de naam van een stelselgroep.
+- Eindig de melding zonder punt.
+- Schrijf een oppervlakte als `m²`, niet als `m2`.
+- Meld het totaal van een stelselgroep als "krijgt in totaal N punten voor <stelselgroep>".
 
 ## Eén melding per eenheid
 

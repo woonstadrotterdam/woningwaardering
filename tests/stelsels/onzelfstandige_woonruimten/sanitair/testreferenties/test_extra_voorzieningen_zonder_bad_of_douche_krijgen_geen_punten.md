@@ -19,7 +19,7 @@ SANITAIR
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'Badkamer' (badkamer): geen bad of douche aanwezig in Badkamer, extra voorzieningen worden niet gewaardeerd.
+- UserWarning: Ruimte 'Badkamer' (badkamer): geen bad of douche aanwezig in Badkamer, extra voorzieningen worden niet gewaardeerd
 
 ## Input
 

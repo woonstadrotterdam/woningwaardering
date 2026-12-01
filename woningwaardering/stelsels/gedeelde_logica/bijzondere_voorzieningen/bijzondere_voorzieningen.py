@@ -251,7 +251,7 @@ def _laadpalen(
             continue
         if krijgt_punten_in_gemeenschappelijke_parkeerruimten(ruimte):
             logger.debug(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}): wordt gewaardeerd in {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}: de laadpaal telt daar mee en niet in {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}."
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}): wordt gewaardeerd in {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}: de laadpaal telt daar mee en niet in {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
             )
             continue
 

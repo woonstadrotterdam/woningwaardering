@@ -451,7 +451,7 @@ def waarschuw_dubbele_ids(instance: BaseModel) -> None:
                 if aantal > 1:
                     warnings.warn(
                         f"Id '{id_waarde}' komt {aantal} keer voor in "
-                        f"'{type(instance).__name__}.{veld}'.",
+                        f"'{type(instance).__name__}.{veld}'",
                         UserWarning,
                     )
             for item in items:
@@ -614,7 +614,7 @@ def _waarschuw_als_aangeleverde_soort_afwijkt(
         return
     warnings.warn(
         f"Ruimte '{ruimte.naam}' ({ruimte.id}): is aangeleverd als "
-        f"{aangeleverd.naam} maar wordt gewaardeerd als {resultaat.naam}.",
+        f"{aangeleverd.naam} maar wordt gewaardeerd als {resultaat.naam}",
         UserWarning,
     )
 
@@ -680,16 +680,16 @@ def _classificeer_ruimte(
         if ruimte.soort == Ruimtesoort.vertrek:
             if ruimte.detail_soort != Ruimtedetailsoort.zoldervertrek:
                 logger.debug(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): is geen {Ruimtedetailsoort.zoldervertrek.naam} en voldoet daarmee niet aan de afwerkingseisen voor {Ruimtesoort.vertrek.naam}: er wordt gekeken of de ruimte als {Ruimtesoort.overige_ruimten.naam} gewaardeerd kan worden."
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): is geen {Ruimtedetailsoort.zoldervertrek.naam} en voldoet daarmee niet aan de afwerkingseisen voor {Ruimtesoort.vertrek.naam}: er wordt gekeken of de ruimte als {Ruimtesoort.overige_ruimten.naam} gewaardeerd kan worden"
                 )
             elif heeft_vaste_trap(ruimte) and opp_met_kasten >= Decimal("4"):
                 logger.debug(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): is via een vaste trap bereikbaar: Ruimte wordt gewaardeerd als {Ruimtesoort.vertrek.naam}."
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): is via een vaste trap bereikbaar: Ruimte wordt gewaardeerd als {Ruimtesoort.vertrek.naam}"
                 )
                 return Ruimtesoort.vertrek
             else:
                 logger.debug(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): voldoet niet aan de eisen voor {Ruimtesoort.vertrek.naam}: er wordt gekeken of de ruimte als {Ruimtesoort.overige_ruimten.naam} gewaardeerd kan worden."
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): voldoet niet aan de eisen voor {Ruimtesoort.vertrek.naam}: er wordt gekeken of de ruimte als {Ruimtesoort.overige_ruimten.naam} gewaardeerd kan worden"
                 )
 
         # 2.2.2.3 Zolderruimte zonder vaste trap
@@ -708,7 +708,7 @@ def _classificeer_ruimte(
             logger.debug(
                 f"Ruimte '{ruimte.naam}' ({ruimte.id}): voldoet niet aan de eisen voor "
                 f"{Ruimtesoort.overige_ruimten.naam} (heeft een oppervlakte van minder "
-                "dan 2,00 m²): Ruimte wordt niet gewaardeerd."
+                "dan 2,00 m²): Ruimte wordt niet gewaardeerd"
             )
         return None
 
@@ -932,7 +932,7 @@ def voeg_oppervlakte_kasten_toe_aan_ruimte(ruimte: EenhedenRuimte) -> str:
                 f"Ruimte '{ruimte.naam}' ({ruimte.id}): de netto oppervlakte van "
                 f"{aantal_ruimte_kasten} verbonden "
                 f"{'kast' if aantal_ruimte_kasten == 1 else 'kasten'} telt mee "
-                "voor de oppervlaktewaardering."
+                "voor de oppervlaktewaardering"
             )
 
             criterium_naam = (
@@ -1084,7 +1084,7 @@ def get_woonplaats(adres: EenhedenEenheidadres) -> EenhedenWoonplaats | None:
 
     if not adres.huisnummer.isnumeric():
         warnings.warn(
-            f'Huisnummer "{adres.huisnummer}" moet numeriek zijn. Maak gebruik van de attributen huisnummer, huisnummerToevoeging en huisletter voor de nummeraanduiding.'
+            f'Huisnummer "{adres.huisnummer}" moet numeriek zijn. Maak gebruik van de attributen huisnummer, huisnummerToevoeging en huisletter voor de nummeraanduiding'
         )
 
     postcode = adres.postcode.replace(" ", "")
@@ -1133,7 +1133,7 @@ def get_woonplaats(adres: EenhedenEenheidadres) -> EenhedenWoonplaats | None:
             f"Woonplaats {naam} is gevonden voor adres "
             f"{_formatteer_adresomschrijving(adres)}, terwijl woonplaats "
             f"{adres.woonplaats.naam} is opgegeven. Kan geen woonplaats "
-            f"bepalen voor de waardering.",
+            f"bepalen voor de waardering",
             UserWarning,
         )
         return None

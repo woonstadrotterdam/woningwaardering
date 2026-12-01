@@ -8,7 +8,7 @@ Geen waarderingen voor Sanitair.
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'None' (ruimte): heeft geen detailsoort.
+- UserWarning: Ruimte 'None' (ruimte): heeft geen detailsoort
 
 ## Input
 

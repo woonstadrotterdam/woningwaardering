@@ -106,7 +106,7 @@ class Aftrekpunten(Stelselgroep):
         if totale_oppervlakte_vertrekken < Decimal("8"):
             aftrekpunten = -4.0
             logger.info(
-                f"Eenheid ({eenheid.id}): oppervlakte van de vertrekken < 8m2 ({totale_oppervlakte_vertrekken:.2f}m2), {aftrekpunten} punten voor {self.stelselgroep.naam}"
+                f"Eenheid ({eenheid.id}): oppervlakte van de vertrekken < 8m² ({totale_oppervlakte_vertrekken:.2f}m²), {aftrekpunten} punten voor {self.stelselgroep.naam}"
             )
             waardering = waarderingsgroep_builder.met_onderliggend(
                 id=f"{Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.name}_minder_dan_8m2",
@@ -118,6 +118,6 @@ class Aftrekpunten(Stelselgroep):
             return waardering
 
         logger.debug(
-            f"Eenheid ({eenheid.id}): oppervlakte van de vertrekken >= 8m2 ({totale_oppervlakte_vertrekken:.2f}m2), geen aftrek hiervoor voor {self.stelselgroep.naam}"
+            f"Eenheid ({eenheid.id}): oppervlakte van de vertrekken >= 8m² ({totale_oppervlakte_vertrekken:.2f}m²), geen aftrek hiervoor voor {self.stelselgroep.naam}"
         )
         return None

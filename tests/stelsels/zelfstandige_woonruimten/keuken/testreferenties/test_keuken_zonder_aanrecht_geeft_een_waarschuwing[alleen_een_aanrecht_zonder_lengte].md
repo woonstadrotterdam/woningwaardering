@@ -10,8 +10,8 @@ Geen waarderingen voor Keuken.
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'Keuken' (keuken): is een keuken, maar heeft geen aanrecht (of geen aanrecht met een lengte >=1000mm) en mag daardoor niet gewaardeerd worden voor Keuken.
-- UserWarning: Eenheid (eenheid): kan niet gewaardeerd worden voor stelselgroep Keuken omdat er geen keuken is gevonden.
+- UserWarning: Ruimte 'Keuken' (keuken): is een keuken, maar heeft geen aanrecht (of geen aanrecht met een lengte >=1000mm) en mag daardoor niet gewaardeerd worden voor Keuken
+- UserWarning: Eenheid (eenheid): kan niet gewaardeerd worden voor stelselgroep Keuken omdat er geen keuken is gevonden
 
 ## Input
 

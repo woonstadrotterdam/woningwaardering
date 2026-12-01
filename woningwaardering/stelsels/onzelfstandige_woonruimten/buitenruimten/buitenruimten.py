@@ -119,7 +119,7 @@ class Buitenruimten(Stelselgroep):
         if punten > max_punten and waarderingen:
             aftrek = max_punten - punten
             logger.info(
-                f"Eenheid ({eenheid.id}): maximaal aantal punten voor {self.stelselgroep.naam} overschreden ({punten} > {max_punten}). {aftrek} punt(en) aftrek."
+                f"Eenheid ({eenheid.id}): maximaal aantal punten voor {self.stelselgroep.naam} overschreden ({punten} > {max_punten}). {aftrek} punt(en) aftrek"
             )
             return waarderingsgroep_builder.met_onderliggend(
                 id="maximaal_15_punten",
@@ -157,7 +157,7 @@ class Buitenruimten(Stelselgroep):
         # rubriek-8-warnings te vermijden.
         if hoort_altijd_in_gemeenschappelijke_parkeerruimten(ruimte.detail_soort):
             logger.debug(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}): is een Type I/II/III-parkeerplek en telt daarom niet mee voor {self.stelselgroep.naam}."
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}): is een Type I/II/III-parkeerplek en telt daarom niet mee voor {self.stelselgroep.naam}"
             )
             return
 
@@ -178,7 +178,7 @@ class Buitenruimten(Stelselgroep):
         )
         if not is_prive(ruimte) and te_klein:
             logger.debug(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}): is een gemeenschappelijke buitenruimte met een (h, l, b) kleiner dan (2000, 1500, 1500) mm en wordt daarom niet gewaardeerd."
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}): is een gemeenschappelijke buitenruimte met een (h, l, b) kleiner dan (2000, 1500, 1500) mm en wordt daarom niet gewaardeerd"
             )
             return
 
@@ -186,12 +186,12 @@ class Buitenruimten(Stelselgroep):
         # gewaardeerd; gemeenschappelijk hoort zij in rubriek 10.
         if hoort_prive_in_buitenruimten(ruimte.detail_soort) and not is_prive(ruimte):
             logger.debug(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}): is een gemeenschappelijke {ruimte.detail_soort.naam if ruimte.detail_soort else ''} en telt daarom niet mee voor {self.stelselgroep.naam}."
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}): is een gemeenschappelijke {ruimte.detail_soort.naam if ruimte.detail_soort else ''} en telt daarom niet mee voor {self.stelselgroep.naam}"
             )
             return
 
         logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}): van {ruimte.oppervlakte:.2f}m2 telt mee voor {self.stelselgroep.naam}."
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): van {ruimte.oppervlakte:.2f}m² telt mee voor {self.stelselgroep.naam}"
         )
 
         waardering = WoningwaarderingResultatenWoningwaardering()
@@ -230,7 +230,7 @@ class Buitenruimten(Stelselgroep):
         # en vervolgens per vierkante meter 0,35 punt.
         if heeft_gewaardeerde_prive_buitenruimte:
             logger.info(
-                f"Eenheid ({eenheid.id}): privé buitenruimten aanwezig. 2 punten worden toegekend."
+                f"Eenheid ({eenheid.id}): privé buitenruimten aanwezig. 2 punten worden toegekend"
             )
             prive_laag = waarderingsgroep_builder.gedeeld_met()
             return prive_laag.met_onderliggend(

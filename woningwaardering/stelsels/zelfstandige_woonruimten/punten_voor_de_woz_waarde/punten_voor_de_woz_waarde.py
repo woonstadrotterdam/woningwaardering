@@ -332,7 +332,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
             logger.debug(
                 f"Eenheid ({eenheid.id}): waardering zonder cap: {waardering_zonder_cap} "
-                f"punten. Na toepassing van cap: {waardering_met_cap} punten."
+                f"punten. Na toepassing van cap: {waardering_met_cap} punten"
             )
 
             # 11.3: "Wanneer een woning zonder die beperking een waardering heeft van
@@ -389,7 +389,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
         if waardering_zonder_cap < drempel_cap_woz:
             logger.debug(
-                f"Eenheid ({eenheid.id}): cap op de WOZ wordt niet toegepast omdat het totaal aantal punten minder is dan {drempel_cap_woz}."
+                f"Eenheid ({eenheid.id}): cap op de WOZ wordt niet toegepast omdat het totaal aantal punten minder is dan {drempel_cap_woz}"
             )
             return None
 
@@ -507,7 +507,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             start=Decimal("0"),
         )
         logger.debug(
-            f"Eenheid ({eenheid.id}): oppervlakte van de stelselgroepen {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam} plus {Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten.naam} is {oppervlakte}m2"
+            f"Eenheid ({eenheid.id}): oppervlakte van de stelselgroepen {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam} plus {Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten.naam} is {oppervlakte}m²"
         )
 
         # Wettekst, Bijlage I onder A, onderdeel 11.1:
@@ -529,7 +529,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         )
         if parkeerplekken_oppervlakte > 0:
             logger.debug(
-                f"Eenheid ({eenheid.id}): oppervlakte van de parkeerplekken type I van {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam} is {parkeerplekken_oppervlakte}m2"
+                f"Eenheid ({eenheid.id}): oppervlakte van de parkeerplekken type I van {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam} is {parkeerplekken_oppervlakte}m²"
             )
 
         totaal = oppervlakte + parkeerplekken_oppervlakte
@@ -556,7 +556,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         minimum_punten = Decimal("0")
         if not eenheid.bouwjaar:
             warnings.warn(
-                f"Eenheid ({eenheid.id}): geen bouwjaar gevonden. Kan niet bepalen of woning onder nieuwbouw valt.",
+                f"Eenheid ({eenheid.id}): geen bouwjaar gevonden. Kan niet bepalen of woning onder nieuwbouw valt",
                 UserWarning,
             )
 
@@ -774,7 +774,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
         if eenheid.gebruiksoppervlakte is None:
             warnings.warn(
-                f"Eenheid ({eenheid.id}): geen gebruiksoppervlakte gevonden voor eenheid in COROP-gebied Amsterdam/Utrecht.",
+                f"Eenheid ({eenheid.id}): geen gebruiksoppervlakte gevonden voor eenheid in COROP-gebied Amsterdam/Utrecht",
                 UserWarning,
             )
             return False

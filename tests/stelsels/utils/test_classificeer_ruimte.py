@@ -377,7 +377,7 @@ def test_binnen_een_waardering_classificeert_de_package_een_ruimte_een_keer(
 
     assert meldingen == [
         "Ruimte 'Balkon2' (balkon2): is aangeleverd als Vertrek maar wordt "
-        "gewaardeerd als Buitenruimte."
+        "gewaardeerd als Buitenruimte"
     ]
 
 

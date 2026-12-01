@@ -17,7 +17,7 @@ BUITENRUIMTEN
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'Dakterras' (dakterras): is aangeleverd als Gemeenschappelijke ruimten en voorzieningen maar wordt gewaardeerd als Buitenruimte.
+- UserWarning: Ruimte 'Dakterras' (dakterras): is aangeleverd als Gemeenschappelijke ruimten en voorzieningen maar wordt gewaardeerd als Buitenruimte
 
 ## Input
 

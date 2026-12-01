@@ -53,7 +53,7 @@ class Stelsel:
         stelselgroepen: list[type[Stelselgroep]] | None = None,
     ) -> None:
         self.stelsel = stelsel
-        logger.info(f"Stelsel {stelsel.naam} wordt gebruikt.")
+        logger.info(f"Stelsel {stelsel.naam} wordt gebruikt")
         self.peildatum = peildatum
         self.stelselgroepen = [
             stelselgroep(peildatum) for stelselgroep in stelselgroepen or []

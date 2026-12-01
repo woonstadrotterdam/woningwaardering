@@ -95,7 +95,7 @@ def waardeer_oppervlakte_van_overige_ruimte(
     oppervlakte_met_kasten = oppervlakte_inclusief_verbonden_kasten(ruimte)
 
     logger.info(
-        f"Ruimte '{ruimte.naam}' ({ruimte.id}): van {oppervlakte_met_kasten:.2f}m2 "
+        f"Ruimte '{ruimte.naam}' ({ruimte.id}): van {oppervlakte_met_kasten:.2f}m² "
         f"telt mee voor {Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten.naam}"
     )
 

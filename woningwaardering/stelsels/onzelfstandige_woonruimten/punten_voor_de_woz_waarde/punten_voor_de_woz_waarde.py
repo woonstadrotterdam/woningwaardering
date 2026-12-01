@@ -77,7 +77,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
                 UserWarning,
             )
             logger.info(
-                f"Eenheid ({eenheid.id}): geen WOZ-waarde bekend. Laagste puntenaantal voor de WOZ-waarde wordt toegepast (10 punten)."
+                f"Eenheid ({eenheid.id}): geen WOZ-waarde bekend. Laagste puntenaantal voor de WOZ-waarde wordt toegepast (10 punten)"
             )
             punten = 10.0
             waarderingsgroep_builder.met_onderliggend(
@@ -112,7 +112,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
             if gebruiksoppervlakte is None or gebruiksoppervlakte == 0:
                 warnings.warn(
-                    f"Eenheid ({eenheid.id}): geen bruikbare gebruiksoppervlakte van het verblijfsobject gevonden. Dit dient gespecificeerd te worden in het attribuut 'adresseerbaar_object_basisregistratie.bag_gebruikers_oppervlakte' op de eenheid. Kan punten voor de WOZ-waarde niet bepalen.",
+                    f"Eenheid ({eenheid.id}): geen bruikbare gebruiksoppervlakte van het verblijfsobject gevonden. Dit dient gespecificeerd te worden in het attribuut 'adresseerbaar_object_basisregistratie.bag_gebruikers_oppervlakte' op de eenheid. Kan punten voor de WOZ-waarde niet bepalen",
                     UserWarning,
                 )
                 return _niet_waardeerbaar()
@@ -121,7 +121,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
             if woonplaats is None or woonplaats.code is None:
                 warnings.warn(
-                    f"Eenheid ({eenheid.id}): geen woonplaats gevonden voor adres {adres}. Kan punten voor de WOZ-waarde niet bepalen.",
+                    f"Eenheid ({eenheid.id}): geen woonplaats gevonden voor adres {adres}. Kan punten voor de WOZ-waarde niet bepalen",
                     UserWarning,
                 )
                 return _niet_waardeerbaar()
@@ -130,7 +130,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
             if corop_gebied is None:
                 warnings.warn(
-                    f"Eenheid ({eenheid.id}): geen COROP-gebied gevonden voor woonplaats {woonplaats.naam} met woonplaatscode {woonplaats.code}. Kan punten voor de WOZ-waarde niet bepalen.",
+                    f"Eenheid ({eenheid.id}): geen COROP-gebied gevonden voor woonplaats {woonplaats.naam} met woonplaatscode {woonplaats.code}. Kan punten voor de WOZ-waarde niet bepalen",
                     UserWarning,
                 )
                 return _niet_waardeerbaar()
@@ -145,7 +145,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
             if gemiddelde_woz_waarde_per_m2 is None:
                 warnings.warn(
-                    f"Eenheid ({eenheid.id}): geen gemiddelde WOZ-waarde gevonden voor COROP-gebied {corop_gebied}. Kan punten voor de WOZ-waarde niet bepalen.",
+                    f"Eenheid ({eenheid.id}): geen gemiddelde WOZ-waarde gevonden voor COROP-gebied {corop_gebied}. Kan punten voor de WOZ-waarde niet bepalen",
                     UserWarning,
                 )
                 return _niet_waardeerbaar()
