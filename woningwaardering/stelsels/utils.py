@@ -748,7 +748,7 @@ def _classificeer_ruimte(
     return None
 
 
-# De classificatie per ruimte tijdens één waardering. De sleutel is `id(ruimte)`. De
+# De classificatie per ruimte tijdens één woningwaardering. De sleutel is `id(ruimte)`. De
 # waarde bevat ook de ruimte zelf: zo blijft de ruimte bestaan, en kan Python haar id
 # niet aan een ander object geven zolang de cache bestaat.
 _classificaties: ContextVar[

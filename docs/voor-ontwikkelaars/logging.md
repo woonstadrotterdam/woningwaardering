@@ -21,7 +21,7 @@ Meld een inputprobleem één keer met `warnings.warn()`.
 Meld daarna het gevolg voor de punten met `logger.info`.
 Een voorbeeld: ONZ meldt "geen WOZ-waarde" als warning en "Laagste puntenaantal wordt toegepast" als INFO.
 Geeft de code verderop al een INFO-melding met het gevolg, dan is een tweede melding niet nodig.
-Een voorbeeld: zonder bruikbaar energielabel meldt de waardering op bouwjaar het gevolg.
+Een voorbeeld: zonder bruikbaar energielabel meldt de berekening op bouwjaar het gevolg.
 
 Soms is een criterium niet van toepassing omdat de voorwaarde ontbreekt, zoals bij "Eenheid (…) is geen zorgwoning".
 Gebruik dan `logger.debug`.
@@ -29,7 +29,7 @@ Als een andere beleidsregel het criterium uitsluit, is dat een keuze in de berek
 Gebruik dan `logger.info`.
 
 Telt een ruimte niet mee voor een stelselgroep omdat de voorwaarde ontbreekt? Gebruik dan `meld_niet_meetellende_ruimte` uit `woningwaardering/stelsels/utils.py`.
-Tijdens een waardering geeft `Stelsel` per stelselgroep één melding met alle ruimten die niet meetellen.
+Tijdens een woningwaardering geeft `Stelsel` per stelselgroep één melding met alle ruimten die niet meetellen.
 
 ## Tekst van een melding
 

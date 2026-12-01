@@ -37,7 +37,7 @@ def test_woningwaardering_waardeert_met_het_stelsel_van_de_eenheid(
 def test_woningwaardering_geeft_elke_logregel_een_keer_per_eenheid(
     pad, stelsel, peildatum, logregels
 ):
-    """Een waardering geeft elke logregel niet meer dan één keer per eenheid.
+    """Een woningwaardering geeft elke logregel niet meer dan één keer per eenheid.
 
     Zo herhaalt gedeelde code, die meer stelselgroepen aanroepen, geen logregel.
     De norm staat in docs/voor-ontwikkelaars/logging.md.

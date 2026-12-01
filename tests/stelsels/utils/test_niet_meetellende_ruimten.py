@@ -11,10 +11,10 @@ from woningwaardering.vera.referentiedata import (
 )
 
 
-def test_een_waardering_meldt_de_niet_meetellende_ruimten_een_keer_per_stelselgroep(
+def test_een_woningwaardering_meldt_de_niet_meetellende_ruimten_een_keer_per_stelselgroep(
     peildatum: date, logregels: list[str]
 ) -> None:
-    """Binnen een waardering staan alle ruimten die niet meetellen in één melding."""
+    """Binnen een woningwaardering staan alle ruimten die niet meetellen in één melding."""
     eenheid = meergezinswoning_van_71_m2(bouwjaar=2000)
     stelsel = Stelsel(
         Woningwaarderingstelsel.zelfstandige_woonruimten,
@@ -25,24 +25,21 @@ def test_een_waardering_meldt_de_niet_meetellende_ruimten_een_keer_per_stelselgr
     stelsel.waardeer(eenheid)
 
     niet_meetellend = [m for m in logregels if "niet mee voor Keuken" in m]
-    aantal_geen_keuken = sum(
-        1 for r in eenheid.ruimten or [] if r.detail_soort != Ruimtedetailsoort.keuken
-    )
     assert niet_meetellend == [
-        f"Eenheid ({eenheid.id}): {aantal_geen_keuken} ruimten tellen niet mee "
-        "voor Keuken: "
-        + ", ".join(
-            f"'{r.naam}' ({r.id})"
-            for r in eenheid.ruimten or []
-            if r.detail_soort != Ruimtedetailsoort.keuken
-        )
+        "Eenheid (meergezinswoning_van_71_m2): 14 ruimten tellen niet mee voor Keuken: "
+        "'Balkon' (balkon), 'Technische ruimte' (technische_ruimte), "
+        "'Schuur' (schuur), 'Badkamer' (badkamer), 'Woonkamer' (woonkamer), "
+        "'Hal' (hal), 'Slaapkamer1' (slaapkamer1), 'Kast1' (kast1), "
+        "'Meterruimte' (meterruimte), 'Kast2' (kast2), "
+        "'Toiletruimte' (toiletruimte), 'Kast3' (kast3), "
+        "'Slaapkamer2' (slaapkamer2), 'Kast4' (kast4)"
     ]
 
 
-def test_buiten_een_waardering_meldt_de_package_elke_ruimte_apart(
+def test_buiten_een_woningwaardering_meldt_de_package_elke_ruimte_apart(
     logregels: list[str],
 ) -> None:
-    """Zonder waardering eromheen geeft elke ruimte die niet meetelt een eigen melding."""
+    """Zonder woningwaardering eromheen geeft elke ruimte die niet meetelt een eigen melding."""
     berging = ruimte(Ruimtedetailsoort.berging, naam="Berging")
 
     meld_niet_meetellende_ruimte(berging, Woningwaarderingstelselgroep.keuken)
