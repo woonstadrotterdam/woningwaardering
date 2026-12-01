@@ -225,7 +225,7 @@ class Energieprestatie(Stelselgroep):
             ]
             if len(filtered_df) != 1:
                 raise ValueError(
-                    f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor energie-index {energie_index} voor {self.stelselgroep.naam}."
+                    f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor energie-index {energie_index} voor {self.stelselgroep.naam}"
                 )
 
             waarderings_label_index = filtered_df["Label"].values[0]
@@ -257,7 +257,7 @@ class Energieprestatie(Stelselgroep):
         filtered_df = df[(df["Label"] == waarderings_label)]
         if len(filtered_df) != 1:
             raise ValueError(
-                f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor label {waarderings_label} voor {self.stelselgroep.naam}."
+                f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor label {waarderings_label} voor {self.stelselgroep.naam}"
             )
 
         punten_per_m2 = filtered_df["PuntenPerM2"].values[0]
@@ -302,7 +302,7 @@ class Energieprestatie(Stelselgroep):
         ]
         if len(filtered_df) != 1:
             raise ValueError(
-                f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor bouwjaar {eenheid.bouwjaar} voor {self.stelselgroep.naam}."
+                f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor bouwjaar {eenheid.bouwjaar} voor {self.stelselgroep.naam}"
             )
 
         punten_per_m2 = filtered_df["PuntenPerM2"].values[0]

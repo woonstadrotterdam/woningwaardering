@@ -145,7 +145,7 @@ class Energieprestatie(Stelselgroep):
             ]
             if len(filtered_df) != 1:
                 raise ValueError(
-                    f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor energie-index {energie_index}."
+                    f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor energie-index {energie_index}"
                 )
 
             waarderings_label_index = str(filtered_df["Label"].item())
@@ -174,7 +174,7 @@ class Energieprestatie(Stelselgroep):
         filtered_df = df[(df["Label"] == waarderings_label)]
         if len(filtered_df) != 1:
             raise ValueError(
-                f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor label {waarderings_label} voor {self.stelselgroep.naam}."
+                f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor label {waarderings_label} voor {self.stelselgroep.naam}"
             )
 
         woningwaardering.punten = float(filtered_df[pandsoort.naam].values[0])
@@ -214,7 +214,7 @@ class Energieprestatie(Stelselgroep):
         ]
         if len(filtered_df) != 1:
             raise ValueError(
-                f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor bouwjaar {eenheid.bouwjaar} voor {self.stelselgroep.naam}."
+                f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor bouwjaar {eenheid.bouwjaar} voor {self.stelselgroep.naam}"
             )
 
         woningwaardering = waarderingsgroep_builder.met_onderliggend(

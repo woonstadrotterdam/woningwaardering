@@ -76,7 +76,7 @@ def controleer_peildatum(peildatum: date) -> None:
     if not ONDERSTEUNDE_PEILDATUM_VANAF <= peildatum < ONDERSTEUNDE_PEILDATUM_TOT:
         raise ValueError(
             f"Peildatum {peildatum} wordt niet ondersteund. "
-            "De ondersteunde periode loopt van 01-01-2026 tot en met 31-12-2026."
+            "De ondersteunde periode loopt van 01-01-2026 tot en met 31-12-2026"
         )
 
 
@@ -301,7 +301,7 @@ def voeg_stelselgroep_afronding_toe(
 
     if stelselgroep.name is None:
         raise ValueError(
-            "Stelselgroep heeft geen naam voor de Afronding-op-kwartpunten-criterium-id."
+            "Stelselgroep heeft geen naam voor de Afronding-op-kwartpunten-criterium-id"
         )
 
     afronding_id = f"{stelselgroep.name}__{AFRONDING_OP_KWARTPUNTEN_ID_SEGMENT}"

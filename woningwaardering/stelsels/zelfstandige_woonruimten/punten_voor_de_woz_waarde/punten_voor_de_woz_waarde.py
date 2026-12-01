@@ -145,7 +145,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         ]
         if len(filtered) == 0:
             raise ValueError(
-                f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor peildatum {waardepeildatum} voor {self.stelselgroep.naam}."
+                f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor peildatum {waardepeildatum} voor {self.stelselgroep.naam}"
             )
         # Neem de meest recente datum die kleiner of gelijk is aan de waardepeildatum
         factoren = filtered.nlargest(1, "Peildatum")
@@ -466,7 +466,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         ]
         if len(filtered_df) == 0:
             raise ValueError(
-                f"Lookuptabel geeft geen resultaat voor peildatum {self.peildatum} voor {self.stelselgroep.naam}."
+                f"Lookuptabel geeft geen resultaat voor peildatum {self.peildatum} voor {self.stelselgroep.naam}"
             )
         # Neem de hoogste datum die kleiner of gelijk is aan de peildatum
         filtered_df = filtered_df.sort_values("Peildatum", ascending=False).head(1)

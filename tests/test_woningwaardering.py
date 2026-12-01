@@ -67,5 +67,5 @@ def test_eenheid_met_een_ongeldig_woningwaarderingstelsel_geeft_een_fout(peildat
         ),
     )
 
-    with pytest.raises(ValueError, match="ongeldig woningwaarderingsstelsel-attribuut"):
+    with pytest.raises(ValueError, match="ongeldig woningwaarderingstelsel-attribuut"):
         Woningwaardering(peildatum=peildatum).waardeer(eenheid)

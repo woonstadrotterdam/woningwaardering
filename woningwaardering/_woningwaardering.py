@@ -60,14 +60,14 @@ class Woningwaardering:
             or eenheid.woningwaarderingstelsel is None
         ):
             raise ValueError(
-                f"Eenheid ({eenheid.id}): woningwaarderingstelsel-attribuut ontbreekt in het inputmodel."
+                f"Eenheid ({eenheid.id}): woningwaarderingstelsel-attribuut ontbreekt in het inputmodel"
             )
         elif eenheid.woningwaarderingstelsel not in [
             Woningwaarderingstelsel.zelfstandige_woonruimten,
             Woningwaarderingstelsel.onzelfstandige_woonruimten,
         ]:
             raise ValueError(
-                f"Eenheid ({eenheid.id}): ongeldig woningwaarderingsstelsel-attribuut: {eenheid.woningwaarderingstelsel}. Code moet één van {Woningwaarderingstelsel.zelfstandige_woonruimten} of {Woningwaarderingstelsel.onzelfstandige_woonruimten} zijn."
+                f"Eenheid ({eenheid.id}): ongeldig woningwaarderingstelsel-attribuut: {eenheid.woningwaarderingstelsel}. Code moet één van {Woningwaarderingstelsel.zelfstandige_woonruimten} of {Woningwaarderingstelsel.onzelfstandige_woonruimten} zijn"
             )
         elif (
             eenheid.woningwaarderingstelsel
