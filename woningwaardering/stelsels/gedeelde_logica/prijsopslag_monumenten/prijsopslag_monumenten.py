@@ -181,6 +181,9 @@ def opslag_beschermd_stads_of_dorpsgezicht(
             f"Eenheid ({eenheid.id}): geen bouwjaar gevonden",
             UserWarning,
         )
+        logger.info(
+            f"Eenheid ({eenheid.id}): krijgt geen opslag voor een rijksbeschermd stads- of dorpsgezicht"
+        )
         return None
 
     # check of de eenheid gebouwd is voor 1965

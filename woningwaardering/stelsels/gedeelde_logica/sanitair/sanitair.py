@@ -163,6 +163,9 @@ def waardeer_sanitair(
 ) -> list[WaarderingBuilder]:
     if ruimte.detail_soort is None:
         warnings.warn(f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen detailsoort")
+        logger.info(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {Woningwaarderingstelselgroep.sanitair.naam}"
+        )
         return []
 
     ruimte_criterium = waarderingsgroep_builder.met_subgroep(
@@ -530,10 +533,16 @@ def _waardeer_installaties(
                 warnings.warn(
                     f"Ruimte '{ruimte.naam}' ({ruimte.id}): geen wastafel aanwezig in {detail_soort.naam}, extra voorzieningen worden niet gewaardeerd"
                 )
+                logger.info(
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): extra voorzieningen tellen niet mee voor {Woningwaarderingstelselgroep.sanitair.naam}"
+                )
             # Geen waardering voor extra voorzieningen indien er geen douche of bad in de ruimte is
             elif not bad_en_of_douche_aanwezig:
                 warnings.warn(
                     f"Ruimte '{ruimte.naam}' ({ruimte.id}): geen bad of douche aanwezig in {detail_soort.naam}, extra voorzieningen worden niet gewaardeerd"
+                )
+                logger.info(
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): extra voorzieningen tellen niet mee voor {Woningwaarderingstelselgroep.sanitair.naam}"
                 )
             elif totaal_aantal_wastafels > 0 and bad_en_of_douche_aanwezig:
                 voorzieningen_criterium: WaarderingBuilder | None = None

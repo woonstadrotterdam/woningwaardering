@@ -166,6 +166,9 @@ class Buitenruimten(Stelselgroep):
                 f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen oppervlakte",
                 UserWarning,
             )
+            logger.info(
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {Woningwaarderingstelselgroep.buitenruimten.naam}"
+            )
             return
 
         # 2.8.2 Punten voor een gemeenschappelijke buitenruimte

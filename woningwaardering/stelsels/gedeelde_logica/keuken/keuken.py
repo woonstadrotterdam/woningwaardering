@@ -127,6 +127,9 @@ def _is_keuken(ruimte: EenhedenRuimte) -> bool:
             f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen detailsoort",
             UserWarning,
         )
+        logger.info(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {Woningwaarderingstelselgroep.keuken.naam}"
+        )
         return False
 
     if ruimte.detail_soort in {
@@ -137,6 +140,9 @@ def _is_keuken(ruimte: EenhedenRuimte) -> bool:
             warnings.warn(
                 f"Ruimte '{ruimte.naam}' ({ruimte.id}): is een keuken, maar heeft geen aanrecht (of geen aanrecht met een lengte >={AANRECHT_MINIMALE_LENGTE_MM}mm) en mag daardoor niet gewaardeerd worden voor {Woningwaarderingstelselgroep.keuken.naam}",
                 UserWarning,
+            )
+            logger.info(
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {Woningwaarderingstelselgroep.keuken.naam}"
             )
             return False  # ruimte is een keuken maar heeft geen valide aanrecht en mag dus niet als keuken gewaardeerd worden
         return True  # ruimte is een keuken met een valide aanrecht
@@ -172,12 +178,18 @@ def _waardeer_aanrecht(
                 f"Ruimte '{ruimte.naam}' ({ruimte.id}): bouwkundig element {element.id} heeft geen detailsoort en kan daardoor niet gewaardeerd worden",
                 UserWarning,
             )
+            logger.info(
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}): bouwkundig element {element.id} telt niet mee voor {Woningwaarderingstelselgroep.keuken.naam}"
+            )
             continue
         if element.detail_soort == Bouwkundigelementdetailsoort.aanrecht:
             if not element.lengte:
                 warnings.warn(
                     f"Ruimte '{ruimte.naam}' ({ruimte.id}): {Bouwkundigelementdetailsoort.aanrecht.naam} {element.id} heeft geen lengte en kan daardoor niet gewaardeerd worden",
                     UserWarning,
+                )
+                logger.info(
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): {Bouwkundigelementdetailsoort.aanrecht.naam} {element.id} telt niet mee voor {Woningwaarderingstelselgroep.keuken.naam}"
                 )
                 continue
             aanrechten_met_lengte.append(element)

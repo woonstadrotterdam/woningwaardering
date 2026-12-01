@@ -59,6 +59,9 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         def _niet_waardeerbaar() -> WoningwaarderingResultatenWoningwaarderingGroep:
             # Incomplete invoer: geen waardering. ``punten = None`` (niet 0) zodat dit
             # onderscheidbaar is van een berekende nulscore.
+            logger.info(
+                f"Eenheid ({eenheid.id}): krijgt geen punten voor {self.stelselgroep.naam}"
+            )
             groep = waarderingsgroep_builder.build()
             groep.punten = None
             return groep

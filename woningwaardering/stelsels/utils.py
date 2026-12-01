@@ -870,16 +870,25 @@ def _classificeer_ruimte_met_meldingen(
     if ruimte.oppervlakte is None:
         warning_msg = f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen oppervlakte"
         warnings.warn(warning_msg, UserWarning)
+        logger.info(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): kan niet worden geclassificeerd en telt daarom niet mee als vertrek, overige ruimte of buitenruimte"
+        )
         return None
 
     if ruimte.soort is None:
         warning_msg = f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen soort"
         warnings.warn(warning_msg, UserWarning)
+        logger.info(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): kan niet worden geclassificeerd en telt daarom niet mee als vertrek, overige ruimte of buitenruimte"
+        )
         return None
 
     if ruimte.detail_soort is None:
         warning_msg = f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen detailsoort"
         warnings.warn(warning_msg, UserWarning)
+        logger.info(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): kan niet worden geclassificeerd en telt daarom niet mee als vertrek, overige ruimte of buitenruimte"
+        )
         return None
 
     # §2.2.4 Kasten: kastoppervlakte telt mee voor drempeltoets van minimale oppervlakte voor vertrek/overige ruimte.
@@ -906,11 +915,17 @@ def voeg_oppervlakte_kasten_toe_aan_ruimte(ruimte: EenhedenRuimte) -> str:
     if ruimte.detail_soort is None or ruimte.detail_soort is None:
         message = f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen detailsoort"
         warnings.warn(message, UserWarning)
+        logger.info(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): de oppervlakte van de verbonden kasten telt niet mee"
+        )
         return criterium_naam
 
     if ruimte.oppervlakte is None:
         message = f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen oppervlakte"
         warnings.warn(message, UserWarning)
+        logger.info(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): de oppervlakte van de verbonden kasten telt niet mee"
+        )
         return criterium_naam
 
     # Van vaste kasten wordt de netto oppervlakte bepaald

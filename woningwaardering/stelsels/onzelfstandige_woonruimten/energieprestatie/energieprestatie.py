@@ -84,6 +84,9 @@ class Energieprestatie(Stelselgroep):
 
         if not eenheid.ruimten:
             warnings.warn(f"Eenheid ({eenheid.id}): geen ruimten gevonden")
+            logger.info(
+                f"Eenheid ({eenheid.id}): krijgt geen punten voor {self.stelselgroep.naam}"
+            )
             return waarderingsgroep_builder.build()
 
         if eenheid.monumenten is None:
@@ -337,6 +340,9 @@ class Energieprestatie(Stelselgroep):
                 warnings.warn(
                     f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen oppervlakte",
                     UserWarning,
+                )
+                logger.info(
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor de oppervlakte van de vertrekken in {self.stelselgroep.naam}"
                 )
                 continue
 

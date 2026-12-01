@@ -20,6 +20,8 @@ In [Aan de slag](../aan-de-slag/index.md#warnings) staat hoe een gebruiker loggi
 Meld een inputprobleem één keer met `warnings.warn()`.
 Meld daarna het gevolg voor de punten met `logger.info`.
 Een voorbeeld: ONZ meldt "geen WOZ-waarde" als warning en "Laagste puntenaantal wordt toegepast" als INFO.
+Geeft de code verderop al een INFO-melding met het gevolg, dan is een tweede melding niet nodig.
+Een voorbeeld: zonder bruikbaar energielabel meldt de waardering op bouwjaar het gevolg.
 
 Soms is een criterium niet van toepassing omdat de voorwaarde ontbreekt, zoals bij "Eenheid (…): is geen zorgwoning".
 Gebruik dan `logger.debug`.

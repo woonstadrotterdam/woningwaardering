@@ -93,6 +93,9 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         def _niet_waardeerbaar() -> WoningwaarderingResultatenWoningwaarderingGroep:
             # Incomplete invoer: geen waardering. ``punten = None`` (niet 0) zodat dit
             # onderscheidbaar is van een berekende nulscore.
+            logger.info(
+                f"Eenheid ({eenheid.id}): krijgt geen punten voor {self.stelselgroep.naam}"
+            )
             groep = waarderingsgroep_builder.build()
             groep.punten = None
             return groep
@@ -123,8 +126,8 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
                 UserWarning,
             )
             woz_eenheid = self._haal_minimum_woz_waarde_op()
-            logger.debug(
-                f"Eenheid ({eenheid.id}): minimum WOZ-waarde voor peildatum {self.peildatum} is €{woz_eenheid.vastgestelde_waarde:.0f} (waardepeildatum: {woz_eenheid.waardepeildatum})"
+            logger.info(
+                f"Eenheid ({eenheid.id}): de minimum WOZ-waarde wordt gebruikt: voor peildatum {self.peildatum} is die €{woz_eenheid.vastgestelde_waarde:.0f} (waardepeildatum: {woz_eenheid.waardepeildatum})"
             )
             gebruikt_minimum_waarde = True
         else:
@@ -558,6 +561,9 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             warnings.warn(
                 f"Eenheid ({eenheid.id}): geen bouwjaar gevonden. Kan niet bepalen of woning onder nieuwbouw valt",
                 UserWarning,
+            )
+            logger.info(
+                f"Eenheid ({eenheid.id}): de minimumpunten voor nieuwbouw worden niet toegepast"
             )
 
         bouwjaar = eenheid.bouwjaar

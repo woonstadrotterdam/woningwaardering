@@ -65,12 +65,18 @@ def waardeer_gemeenschappelijke_parkeerruimte(
     """
     if ruimte.detail_soort is None:
         warnings.warn(f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen detailsoort")
+        logger.info(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}"
+        )
         return
 
     if ruimte.detail_soort in VERVALLEN_PARKEERGARAGE_DETAILSOORTEN:
         warnings.warn(
             f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft als ruimtedetailsoort {ruimte.detail_soort}. Gebruik {Ruimtedetailsoort.parkeerplek_in_inpandige_afgesloten_parkeergarage}, {Ruimtedetailsoort.parkeerplek_in_uitpandige_afgesloten_parkeergarage}, {Ruimtedetailsoort.parkeerplek_buiten_met_dak_behorend_bij_complex}, {Ruimtedetailsoort.parkeerplek_buiten_behorend_bij_complex} of {Ruimtedetailsoort.carport} als detailsoort om in aanmerking te komen voor een waardering onder {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}",
             UserWarning,
+        )
+        logger.info(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}"
         )
         return
 
@@ -100,11 +106,17 @@ def waardeer_gemeenschappelijke_parkeerruimte(
 
     if ruimte.oppervlakte is None:
         warnings.warn(f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen oppervlakte")
+        logger.info(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): telt niet mee voor {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}"
+        )
         return
 
     if ruimte.gedeeld_met_aantal_adressen is None:
         warnings.warn(
             f"Ruimte '{ruimte.naam}' ({ruimte.id}): heeft geen 'gedeeld_met_aantal_adressen'. De waardering gaat uit van 1 (niet gedeeld). Zet 'gedeeld_met_aantal_adressen' >= 2 wanneer de ruimte gedeeld is"
+        )
+        logger.info(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): wordt gewaardeerd als niet gedeeld (1 adres)"
         )
 
     if not voldoet_aan_oppervlakte_eis(ruimte):
