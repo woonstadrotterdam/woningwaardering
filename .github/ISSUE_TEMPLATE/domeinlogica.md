@@ -39,7 +39,13 @@ labels: needs-triage
 
 ### Acceptatiecriteria
 
+<!-- Controleerbaar zonder de code te lezen: output bij een benoemde input, of tekst die een gebruiker leest. -->
+
 1.
+
+### Aanpak
+
+<!-- Optioneel. Beslissingen over waar of hoe de code verandert, bijvoorbeeld uit grilling: welke functie of welke gedeelde logica. Een beslissing hier is bindend; wil de bouwer afwijken, dan vraagt hij de gebruiker. Herhaal geen regel uit AGENTS.md, CODING_STANDARDS.md of docs/voor-ontwikkelaars/. -->
 
 ### Relatie met andere issues
 
