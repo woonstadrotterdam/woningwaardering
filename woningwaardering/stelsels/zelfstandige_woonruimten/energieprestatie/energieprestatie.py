@@ -285,9 +285,7 @@ class Energieprestatie(Stelselgroep):
 
         woningwaardering: WaarderingBuilder | None
         if energieprestatievergoeding:
-            logger.debug(
-                f"Eenheid ({eenheid.id}): energieprestatievergoeding gevonden."
-            )
+            logger.info(f"Eenheid ({eenheid.id}): energieprestatievergoeding gevonden.")
             woningwaardering = waarderingsgroep_builder.met_onderliggend(
                 id="energieprestatievergoeding",
                 naam=f"Energieprestatievergoeding {pandsoort.naam}",
@@ -330,7 +328,7 @@ class Energieprestatie(Stelselgroep):
         woningwaardering_groep = waarderingsgroep_builder.build()
 
         logger.info(
-            f"Eenheid ({eenheid.id}): krijgt {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}."
+            f"Eenheid ({eenheid.id}): krijgt in totaal {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}"
         )
 
         return woningwaardering_groep

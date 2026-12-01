@@ -161,7 +161,7 @@ class PrijsopslagMonumentenEnNieuwbouw(Stelselgroep):
 
             if puntentotaal is not None and 144 <= puntentotaal <= 186:
                 logger.info(
-                    f"Eenheid ({eenheid.id}): is nieuwbouw en krijgt 10% opslag op de maximale huurprijs voor {self.stelselgroep}."
+                    f"Eenheid ({eenheid.id}): is nieuwbouw en krijgt 10% opslag op de maximale huurprijs voor {self.stelselgroep.naam}."
                 )
 
                 waardering = waarderingsgroep_builder.met_onderliggend(

@@ -619,7 +619,7 @@ def _waardeer_installaties(
                     )
                     if maximering < 0:
                         logger.info(
-                            f"Ruimte '{ruimte.naam}' ({ruimte.id}): Maximering van {maximering} punten want maximaal evenveel punten voor bad en douche ({totaal_punten_bad_en_douche}) als voor voorzieningen ({totaal_punten_voorzieningen})."
+                            f"Ruimte '{ruimte.naam}' ({ruimte.id}): maximering van {maximering} punten want maximaal evenveel punten voor bad en douche ({totaal_punten_bad_en_douche}) als voor voorzieningen ({totaal_punten_voorzieningen})."
                         )
                         yield voorzieningen_criterium.met_onderliggend(
                             id="maximering_punten_voorzieningen",

@@ -174,8 +174,8 @@ def _opslag_zorgwoning(
     grondslag_label = (
         "1 tot en met 11.1" if uitgesloten_criterium_ids else "1 tot en met 11"
     )
-    logger.info(
-        f"Eenheid ({eenheid.id}): Puntentotaal van de rubrieken {grondslag_label} van het woningwaarderingsstelsel is {puntentotaal}"
+    logger.debug(
+        f"Eenheid ({eenheid.id}): het puntentotaal van de rubrieken {grondslag_label} van het woningwaarderingsstelsel is {puntentotaal}"
     )
 
     verhoging = utils.rond_af_op_kwart(puntentotaal * Decimal("0.35"))

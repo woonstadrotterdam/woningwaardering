@@ -123,6 +123,9 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
                 UserWarning,
             )
             woz_eenheid = self._haal_minimum_woz_waarde_op()
+            logger.debug(
+                f"Eenheid ({eenheid.id}): minimum WOZ-waarde voor peildatum {self.peildatum} is €{woz_eenheid.vastgestelde_waarde:.0f} (waardepeildatum: {woz_eenheid.waardepeildatum})"
+            )
             gebruikt_minimum_waarde = True
         else:
             # Als er een relevante WOZ-waarde is, gebruik die
@@ -328,7 +331,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             waardering_met_cap = utils.rond_af(totaal_kwartpunten_met_cap, 0)
 
             logger.debug(
-                f"Eenheid ({eenheid.id}): Waardering zonder cap: {waardering_zonder_cap} "
+                f"Eenheid ({eenheid.id}): waardering zonder cap: {waardering_zonder_cap} "
                 f"punten. Na toepassing van cap: {waardering_met_cap} punten."
             )
 
@@ -392,7 +395,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
         if self._is_corop_regel_van_toepassing(eenheid):
             logger.info(
-                f"Eenheid ({eenheid.id}): Cap op de WOZ wordt niet toegepast vanwege COROP-uitzondering voor kleine nieuwbouwwoningen in Amsterdam/Utrecht (2018-2022)"
+                f"Eenheid ({eenheid.id}): cap op de WOZ wordt niet toegepast vanwege COROP-uitzondering voor kleine nieuwbouwwoningen in Amsterdam/Utrecht (2018-2022)"
             )
             return None
 
@@ -461,10 +464,6 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         # het jaar voor de datum van de opgehaalde minimum WOZ-waarde
         waardepeildatum = date(minimum_woz_waarde_datum.year - 1, 1, 1)
 
-        logger.debug(
-            f"Minimum WOZ-waarde voor peildatum {self.peildatum} is €{minimum_woz_waarde:.0f} (waardepeildatum: {waardepeildatum})"
-        )
-
         return EenhedenWozEenheid(
             vastgestelde_waarde=float(minimum_woz_waarde),
             waardepeildatum=waardepeildatum,
@@ -508,7 +507,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             start=Decimal("0"),
         )
         logger.debug(
-            f"Eenheid ({eenheid.id}): Oppervlakte stelselgroepen van {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam} plus {Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten.naam} is {oppervlakte}m2"
+            f"Eenheid ({eenheid.id}): oppervlakte van de stelselgroepen {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam} plus {Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten.naam} is {oppervlakte}m2"
         )
 
         # Wettekst, Bijlage I onder A, onderdeel 11.1:
@@ -530,7 +529,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         )
         if parkeerplekken_oppervlakte > 0:
             logger.debug(
-                f"Eenheid ({eenheid.id}): Oppervlakte parkeerplekken Type I van {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam} is {parkeerplekken_oppervlakte}m2"
+                f"Eenheid ({eenheid.id}): oppervlakte van de parkeerplekken type I van {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam} is {parkeerplekken_oppervlakte}m2"
             )
 
         totaal = oppervlakte + parkeerplekken_oppervlakte
@@ -707,7 +706,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
                 str(factoren["Onderdeel II Nieuwbouw/COROP"].values[0])
             )
             logger.info(
-                f"Eenheid ({eenheid.id}): Speciale COROP-regels van toepassing. Factor onderdeel II is {factor_onderdeel_II_corop} in plaats van {factor_onderdeel_II}"
+                f"Eenheid ({eenheid.id}): speciale COROP-regels van toepassing. Factor onderdeel II is {factor_onderdeel_II_corop} in plaats van {factor_onderdeel_II}"
             )
             return factor_onderdeel_II_corop
 
@@ -780,7 +779,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             )
             return False
 
-        logger.info(
+        logger.debug(
             f"Eenheid ({eenheid.id}): COROP-regels van toepassing - Bouwjaar: {eenheid.bouwjaar}, Gebruiksoppervlakte: {eenheid.gebruiksoppervlakte}m², COROP-gebied: {corop_gebied['naam']} ({corop_gebied['code']})"
         )
 

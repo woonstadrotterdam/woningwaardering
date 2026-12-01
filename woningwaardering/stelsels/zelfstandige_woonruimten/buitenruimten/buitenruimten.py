@@ -182,7 +182,7 @@ class Buitenruimten(Stelselgroep):
                     f"Ruimte '{ruimte.naam}' ({ruimte.id}): is een met {aantal_adressen} gedeelde buitenruimte met een (h, l, b) kleiner dan (2000, 1500, 1500) mm en wordt daarom niet gewaardeerd."
                 )
                 return
-            logger.debug(
+            logger.info(
                 f"Ruimte '{ruimte.naam}' ({ruimte.id}): is een met {aantal_adressen} gedeelde buitenruimte van {ruimte.oppervlakte}m2 en telt mee voor {Woningwaarderingstelselgroep.buitenruimten.naam}"
             )
             gedeeld_met = waarderingsgroep_builder.gedeeld_met(
