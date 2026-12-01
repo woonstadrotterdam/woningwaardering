@@ -103,7 +103,7 @@ def _opslag_zorgwoning(
         return None
 
     if not woningwaardering_resultaat or not woningwaardering_resultaat.groepen:
-        logger.warning(
+        logger.debug(
             "Geen woningwaardering resultaat gevonden: Woningwaarderingresultaat wordt aangemaakt"
         )
         if stelsel == Woningwaarderingstelsel.zelfstandige_woonruimten:

@@ -45,7 +45,7 @@ def opslag_rijksmonument(
                 f"Eenheid ({eenheid.id}): 'datum_afsluiten_huurovereenkomst' is niet gespecificeerd voor dit rijksmonument.",
                 UserWarning,
             )
-            logger.warning(
+            logger.info(
                 f"Eenheid ({eenheid.id}): Voor de waardering van dit rijksmonument wordt de peildatum {peildatum} gebruikt in plaats van de datum van de afsluiting van de huurovereenkomst."
             )
             datum_afsluiten_huurovereenkomst = peildatum
@@ -156,7 +156,7 @@ def opslag_beschermd_stads_of_dorpsgezicht(
         )
         return None
 
-    logger.info(
+    logger.debug(
         f"Eenheid ({eenheid.id}) behoort tot een rijksbeschermd stads- of dorpsgezicht."
     )
 

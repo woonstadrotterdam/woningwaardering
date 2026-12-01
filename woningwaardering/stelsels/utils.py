@@ -818,7 +818,7 @@ def voeg_oppervlakte_kasten_toe_aan_ruimte(ruimte: EenhedenRuimte) -> str:
         aantal_ruimte_kasten = len(ruimte_kasten)
 
         if aantal_ruimte_kasten > 0:
-            logger.info(
+            logger.debug(
                 f"Ruimte '{ruimte.naam}' ({ruimte.id}): de netto oppervlakte van "
                 f"{aantal_ruimte_kasten} verbonden "
                 f"{'kast' if aantal_ruimte_kasten == 1 else 'kasten'} telt mee "
@@ -970,7 +970,7 @@ def get_woonplaats(adres: EenhedenEenheidadres) -> EenhedenWoonplaats | None:
     if not adres.postcode or not adres.huisnummer:
         return None
 
-    logger.info("Woonplaats wordt opgehaald via de PDOK Locatieserver")
+    logger.debug("Woonplaats wordt opgehaald via de PDOK Locatieserver")
 
     if not adres.huisnummer.isnumeric():
         warnings.warn(
@@ -999,7 +999,7 @@ def get_woonplaats(adres: EenhedenEenheidadres) -> EenhedenWoonplaats | None:
         # gevonden met huisletter en huisnummertoevoeging, dan volstaat het
         # huisnummer, mits alle gevonden adressen op dat huisnummer in dezelfde
         # woonplaats liggen.
-        logger.info(
+        logger.debug(
             f"Adres {_formatteer_adresomschrijving(adres)} niet gevonden met "
             f"huisletter en huisnummertoevoeging; woonplaats wordt bepaald op "
             f"basis van postcode en huisnummer"

@@ -248,7 +248,7 @@ def energieprestatie_met_geldig_label(
             )
             continue
 
-        logger.info(f"Eenheid ({eenheid.id}): geldige energieprestatie gevonden.")
+        logger.debug(f"Eenheid ({eenheid.id}): geldige energieprestatie gevonden.")
         logger.debug(
             f"Energieprestatie: id={energieprestatie.id} soort={energieprestatie.soort.naam if energieprestatie.soort else None}"
             f" status={energieprestatie.status.naam if energieprestatie.status else None}"

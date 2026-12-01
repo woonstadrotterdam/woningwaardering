@@ -138,7 +138,7 @@ class PrijsopslagMonumentenEnNieuwbouw(Stelselgroep):
             and eenheid.in_exploitatiedatum > self.peildatum - relativedelta(years=20)
         ):
             if not woningwaardering_resultaat or not woningwaardering_resultaat.groepen:
-                logger.warning(
+                logger.debug(
                     "Geen woningwaardering resultaat gevonden: Woningwaarderingresultaat wordt aangemaakt"
                 )
                 # Inline: ZelfstandigeWoonruimten importeert deze stelselgroep (circulaire import).

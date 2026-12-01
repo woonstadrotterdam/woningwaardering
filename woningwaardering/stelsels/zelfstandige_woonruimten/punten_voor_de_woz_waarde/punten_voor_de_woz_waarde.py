@@ -98,7 +98,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             return groep
 
         if not woningwaardering_resultaat or not woningwaardering_resultaat.groepen:
-            logger.warning(
+            logger.debug(
                 "Geen woningwaardering resultaat gevonden: Woningwaarderingresultaat wordt aangemaakt"
             )
             # Inline: ZelfstandigeWoonruimten importeert deze stelselgroep (circulaire import).
@@ -126,7 +126,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             gebruikt_minimum_waarde = True
         else:
             # Als er een relevante WOZ-waarde is, gebruik die
-            logger.info(
+            logger.debug(
                 f"Eenheid ({eenheid.id}): WOZ-waarde op waardepeildatum {woz_eenheid.waardepeildatum} is €{woz_eenheid.vastgestelde_waarde:.0f}"
             )
 
@@ -385,7 +385,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         )
 
         if waardering_zonder_cap < drempel_cap_woz:
-            logger.info(
+            logger.debug(
                 f"Cap op op de WOZ wordt niet toegepast omdat het totaal aantal punten minder is dan {drempel_cap_woz}."
             )
             return None
@@ -461,7 +461,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         # het jaar voor de datum van de opgehaalde minimum WOZ-waarde
         waardepeildatum = date(minimum_woz_waarde_datum.year - 1, 1, 1)
 
-        logger.info(
+        logger.debug(
             f"Minimum WOZ-waarde voor peildatum {self.peildatum} is €{minimum_woz_waarde:.0f} (waardepeildatum: {waardepeildatum})"
         )
 
@@ -507,7 +507,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             ),
             start=Decimal("0"),
         )
-        logger.info(
+        logger.debug(
             f"Eenheid ({eenheid.id}): Oppervlakte stelselgroepen van {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam} plus {Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten.naam} is {oppervlakte}m2"
         )
 
@@ -529,7 +529,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             start=Decimal("0"),
         )
         if parkeerplekken_oppervlakte > 0:
-            logger.info(
+            logger.debug(
                 f"Eenheid ({eenheid.id}): Oppervlakte parkeerplekken Type I van {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam} is {parkeerplekken_oppervlakte}m2"
             )
 

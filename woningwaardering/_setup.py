@@ -21,8 +21,8 @@ def setup_timezone() -> None:
     timezone = os.environ.get("TZ")
 
     if timezone is None:
-        logger.info('Geen environment variable "TZ" gevonden')
-        logger.info(f"Tijdzone wordt ingesteld op {default_timezone}")
+        logger.debug('Geen environment variable "TZ" gevonden')
+        logger.debug(f"Tijdzone wordt ingesteld op {default_timezone}")
         os.environ["TZ"] = default_timezone
         time.tzset()
     else:
@@ -32,9 +32,9 @@ def setup_timezone() -> None:
 def setup_locale() -> None:
     try:
         locale.setlocale(locale.LC_ALL, "nl_NL.UTF-8")
-        logger.info(f"Locale set to: {locale.getlocale()}")
+        logger.debug(f"Locale set to: {locale.getlocale()}")
     except locale.Error as e:
-        logger.error(f"Failed to set locale: {e}")
+        logger.warning(f"Failed to set locale: {e}")
 
 
 def handle_unhandled_exception(
