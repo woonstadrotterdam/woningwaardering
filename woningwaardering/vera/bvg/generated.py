@@ -1356,15 +1356,15 @@ class EenhedenRuimte(BaseModel):
 
     @model_validator(mode="after")
     def _gedeeld_met_aantal_eenheden(self) -> Self:
-        eenheden = self.__dict__.get("gedeeld_met_aantal_eenheden")
-        if eenheden is not None:
+        aantal_eenheden = self.__dict__.get("gedeeld_met_aantal_eenheden")
+        if aantal_eenheden is not None:
             warnings.warn(
                 "`gedeeldMetAantalEenheden`/`gedeeld_met_aantal_eenheden` is deprecated. "
-                "Gebruik `gedeeldMetAantalAdressen`/`gedeeld_met_aantal_adressen`.",
+                "Gebruik `gedeeldMetAantalAdressen`/`gedeeld_met_aantal_adressen`",
                 DeprecationWarning,
             )
             if self.gedeeld_met_aantal_adressen is None:
-                self.gedeeld_met_aantal_adressen = eenheden
+                self.gedeeld_met_aantal_adressen = aantal_eenheden
         return self
 
     # https://github.com/Aedes-datastandaarden/vera-openapi/issues/46
