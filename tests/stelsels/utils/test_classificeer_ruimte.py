@@ -214,36 +214,61 @@ def test_classificeer_ruimte_zoldervertrek_als_overige_ruimte_wordt_nooit_vertre
     assert classificeer(ruimte) == Ruimtesoort.overige_ruimten
 
 
+def _uitkomst_met_soort_warning(ruimte):
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", UserWarning)
+        resultaat = classificeer_ruimte(ruimte)
+
+    soort_warning = any(
+        issubclass(w.category, UserWarning) and "aangeleverd als" in str(w.message)
+        for w in caught
+    )
+    return resultaat, soort_warning
+
+
 @pytest.mark.parametrize(
-    "oppervlakte,bouwkundige_elementen,verwacht",
+    "soort",
     [
-        pytest.param(10, [TRAP], Ruimtesoort.overige_ruimten, id="trap"),
-        pytest.param(10, [VLIZOTRAP], Ruimtesoort.overige_ruimten, id="vlizotrap"),
-        pytest.param(
-            10,
-            [TRAP, VLIZOTRAP],
-            Ruimtesoort.overige_ruimten,
-            id="trap_en_vlizotrap",
-        ),
-        pytest.param(
-            2, [VLIZOTRAP], Ruimtesoort.overige_ruimten, id="vlizotrap_precies_2m2"
-        ),
-        pytest.param(1.99, [VLIZOTRAP], None, id="vlizotrap_onder_2m2"),
-        pytest.param(1.99, [TRAP], None, id="trap_onder_2m2"),
+        pytest.param(Ruimtesoort.vertrek, id="als_vertrek_aangeleverd"),
+        pytest.param(Ruimtesoort.overige_ruimten, id="als_overige_ruimte_aangeleverd"),
     ],
 )
-def test_classificeer_ruimte_vliering_met_trap_element_is_vanaf_2m2_overige_ruimte(
-    oppervlakte, bouwkundige_elementen, verwacht
+@pytest.mark.parametrize(
+    "bouwkundige_elementen",
+    [
+        pytest.param([TRAP], id="trap"),
+        pytest.param([VLIZOTRAP], id="vlizotrap"),
+        pytest.param([TRAP, VLIZOTRAP], id="trap_en_vlizotrap"),
+    ],
+)
+@pytest.mark.parametrize(
+    "oppervlakte",
+    [
+        pytest.param(10, id="10m2"),
+        pytest.param(4, id="precies_4m2"),
+        pytest.param(3.99, id="onder_4m2"),
+        pytest.param(2, id="precies_2m2"),
+        pytest.param(1.99, id="onder_2m2"),
+    ],
+)
+def test_classificeer_ruimte_vliering_met_trap_element_volgt_de_zolder(
+    soort, bouwkundige_elementen, oppervlakte
 ):
-    """Een `vliering` met een `trap` of `vlizotrap` is vanaf 2,00 m² een overige ruimte."""
-    ruimte = maak_zolder(
-        Ruimtesoort.overige_ruimten,
+    """Een `vliering` met een `trap` of `vlizotrap` classificeert als een `zolder` met dezelfde elementen.
+
+    Onze interpretatie: de VERA-omschrijving sluit een `vliering` uit als vertrek,
+    maar niet als overige ruimte. De `vliering` volgt dan de zolderregels, ook bij
+    de soort-mismatch-warning.
+    """
+    vliering = maak_zolder(
+        soort,
         oppervlakte,
         bouwkundige_elementen,
         detail_soort=Ruimtedetailsoort.vliering,
     )
+    zolder = maak_zolder(soort, oppervlakte, bouwkundige_elementen)
 
-    assert classificeer(ruimte) == verwacht
+    assert _uitkomst_met_soort_warning(vliering) == _uitkomst_met_soort_warning(zolder)
 
 
 @pytest.mark.parametrize(
@@ -264,44 +289,6 @@ def test_classificeer_ruimte_vliering_zonder_trap_element_is_none_zonder_warning
     with warnings.catch_warnings():
         warnings.simplefilter("error", UserWarning)
         assert classificeer_ruimte(ruimte) is None
-
-
-@pytest.mark.parametrize(
-    "oppervlakte,bouwkundige_elementen,verwacht,verwacht_soort_warning",
-    [
-        pytest.param(10, [TRAP], Ruimtesoort.overige_ruimten, True, id="trap"),
-        pytest.param(
-            10, [VLIZOTRAP], Ruimtesoort.overige_ruimten, True, id="vlizotrap"
-        ),
-        pytest.param(
-            4, [TRAP], Ruimtesoort.overige_ruimten, True, id="trap_precies_4m2"
-        ),
-        pytest.param(
-            3.99, [TRAP], Ruimtesoort.overige_ruimten, False, id="trap_onder_4m2"
-        ),
-        pytest.param(1.99, [TRAP], None, False, id="trap_onder_2m2"),
-    ],
-)
-def test_classificeer_ruimte_vliering_als_vertrek_aangeleverd_wordt_nooit_vertrek(
-    oppervlakte, bouwkundige_elementen, verwacht, verwacht_soort_warning
-):
-    """Een `vliering` is nooit een vertrek, ook niet als vertrek aangeleverd.
-
-    VERA omschrijft een `vliering` als een ruimte "met onvoldoende oppervlakte en/of
-    stahoogte voor een verblijfsruimte". Onze interpretatie: dat sluit een `vliering`
-    uit als vertrek, maar niet als overige ruimte. Vanaf 4 m² is dat geen
-    4 m²-fallback, dus warning, net als bij een `zolder`.
-    """
-    ruimte = maak_zolder(
-        Ruimtesoort.vertrek,
-        oppervlakte,
-        bouwkundige_elementen,
-        detail_soort=Ruimtedetailsoort.vliering,
-    )
-
-    assert (
-        classificeer(ruimte, verwacht_soort_warning=verwacht_soort_warning) == verwacht
-    )
 
 
 def test_classificeer_ruimte_garage_gedeeld_als_overige_is_none_zonder_warning():
