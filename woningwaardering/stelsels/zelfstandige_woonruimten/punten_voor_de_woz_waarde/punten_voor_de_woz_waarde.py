@@ -299,7 +299,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         )
 
         minimum_woz_punten = self._bereken_minimum_punten_nieuwbouw(
-            eenheid, woningwaardering_resultaat, woz_punten, punten_rubriek_12
+            eenheid, woningwaardering_resultaat, punten_rubriek_12
         )
 
         # §2.11.5 [ZEL]: nieuwbouwminimum; na toepassing geen cap (§2.11.7, 26,6%).
@@ -552,8 +552,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         self,
         eenheid: EenhedenEenheid,
         woningwaardering_resultaat: WoningwaarderingResultatenWoningwaarderingResultaat,
-        woz_punten_onafgerond: Decimal,
-        punten_rubriek_12: Decimal | None = None,
+        punten_rubriek_12: Decimal,
     ) -> Decimal:
         """
         Berekent de minimum punten voor steselgroep WOZ-waarde bij nieuwbouw of hoogniveau renovatie.
@@ -561,9 +560,8 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         Args:
             eenheid (EenhedenEenheid): De eenheid.
             woningwaardering_resultaat (WoningwaarderingResultatenWoningwaarderingResultaat): woningwaardering resultaten.
-            woz_punten_onafgerond (Decimal): Som van onafgeronde onderdelen I en II (rubriek 11.1).
-            punten_rubriek_12 (Decimal | None): De punten van rubriek 12, als de aanroeper
-                die al heeft berekend. Bij None berekent de functie ze zelf.
+            punten_rubriek_12 (Decimal): De punten van rubriek 12, berekend met
+                `_punten_rubriek_12`.
 
         Returns:
             Decimal: De minimum punten voor stelselgroep WOZ-waarde.
@@ -590,10 +588,6 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             punten_rubrieken_1_tot_en_met_10 = self._punten_rubrieken_1_tot_en_met_10(
                 woningwaardering_resultaat
             )
-            if punten_rubriek_12 is None:
-                punten_rubriek_12 = self._punten_rubriek_12(
-                    eenheid, woningwaardering_resultaat, woz_punten_onafgerond
-                )
             punten_critische_stelselgroepen = (
                 punten_rubrieken_1_tot_en_met_10 + punten_rubriek_12
             )
