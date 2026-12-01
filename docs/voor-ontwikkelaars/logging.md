@@ -59,8 +59,9 @@ warnings.warn("Dit is een warning", UserWarning)
 
 Het gebruikersgedrag (`UserWarning` → standaard error, `simplefilter`, `DeprecationWarning`) staat in [Aan de slag](../aan-de-slag/index.md#warnings).
 
-Alle waarschuwingen die met `warnings.warn()` worden gegenereerd, loggen we via `logger.warning()` (als logging aanstaat) en tonen we via de standaardfoutuitvoer (_stderr_).
-Ook als logging uitstaat, blijven deze waarschuwingen zichtbaar via _stderr_.
+Toont de warningfilter een warning, dan logt de package hem met `logger.warning()` als logging aanstaat. Python toont hem dan ook op de standaardfoutuitvoer (_stderr_), ook als logging uitstaat.
+Bij de filter `error`, de standaard, geeft de warning een exceptie. Bij de filter `ignore` komt de warning niet in de log, en blijft alleen de INFO-logregel met het gevolg.
+Wil je doorrekenen en de warnings in de log zien? Gebruik dan de filter `default`.
 
 ### Warning vs Exception
 
