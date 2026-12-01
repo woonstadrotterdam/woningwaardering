@@ -1,19 +1,41 @@
-# Logging
+# Logging en waarschuwingen
 
-In de woningwaardering package wordt de logger van `loguru` gebruikt voor logging.
-Voor het developen in de woningwaardering package worden de logging levels `DEBUG`, `INFO`, `WARNING` en `ERROR` gebruikt.
-De verschillende levels worden gebruikt voor de verschillende types van logging, zoals beschreven in de [python 3.11 documentatie](https://docs.python.org/3.11/library/logging.html#logging-levels).
-Hieronder is de tabel van de python documentatie gekopieerd waarin de verschillende logging levels staan beschreven.
-De tabel is aangevuld met de kolom "Gebruik Woningwaardering Package", waarin wordt aangegeven met voorbeelden welke soort logging gedaan wordt op de verschillende logging levels.
+De package geeft op drie manieren een melding: met de logger van `loguru`, met `warnings.warn()` en met `raise`.
+Logging staat standaard uit.
+In [Aan de slag](../aan-de-slag/index.md#warnings) staat hoe een gebruiker logging en warnings aanzet.
 
-| Level    | Numerieke waarde | Wat het betekent / Wanneer te gebruiken                                                                                                                                                                                                                                                   | Gebruik Woningwaardering Package                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| -------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| NOTSET   | 0                | Wanneer ingesteld op een logger, geeft dit aan dat bovenliggende loggers geraadpleegd moeten worden om het effectieve niveau te bepalen. Als dit nog steeds NOTSET oplevert, worden alle gebeurtenissen gelogd. Wanneer ingesteld op een handler, worden alle gebeurtenissen afgehandeld. | Wordt niet gebruikt in de woningwaardering package.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| DEBUG    | 10               | Gedetailleerde informatie, meestal alleen van belang voor een ontwikkelaar die een probleem probeert te diagnosticeren.                                                                                                                                                                   | Wordt alleen gebruikt om details weer te geven aan een developer, bijvoorbeeld: wat een functie teruggeeft of welk type een variabele heeft.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| INFO     | 20               | Bevestiging dat alles werkt zoals verwacht.                                                                                                                                                                                                                                               | Bevat beschrijvingen van de werking van de code. Bijvoorbeeld: Het berekende resultaat voor een stelselgroep of welke code op basis van de input data wordt gerund.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| WARNING  | 30               | Een indicatie dat er iets onverwachts is gebeurd, of dat er in de nabije toekomst een probleem kan optreden (bijv. 'schijfruimte bijna vol'). De software werkt nog steeds zoals verwacht.                                                                                                | Een warning wordt gelogd wanneer er bijvoorbeeld iets mist in de input data of een functie deprecated is. Dit kan er toe leiden dat bepaalde code niet uitgevoerd kan worden. Voor warnings aan de package gebruiker, wordt altijd `warnings.warn()` gebruikt. Zie [Warnings](#warnings) hieronder voor de contributor-semantiek, en [Aan de slag](../aan-de-slag/index.md#warnings) voor het gebruikersgedrag.                                                                                                                                                                                                                                                                         |
-| ERROR    | 40               | Vanwege een ernstiger probleem heeft de software een bepaalde functie niet kunnen uitvoeren.                                                                                                                                                                                              | Een error wordt in de woningwaardering package gelogd wanneer het gedrag verwacht is en de error een extra toelichting nodig heeft. Wanneer een error kritiek is voor het functioneren van de package wordt deze error geraisd. Ook kan het voorkomen dat de verwachte error toegestaan is. Dit kan bijvoorbeeld in een `try`/`except` patroon. Er kan dan gekozen worden om de error te loggen maar niet te raisen. Hierdoor kan het programma wel doorgaan en is het wel duidelijk dat er een `exception` heeft plaatsgevonden. Zoals een error geraisd kan worden en het programma kan laten stoppen, zo kunnen warnings ook geraisd worden om het programma te stoppen. |
-| CRITICAL | 50               | Een ernstige fout, die aangeeft dat het programma zelf mogelijk niet meer kan blijven draaien.                                                                                                                                                                                            | Wordt niet gebruikt in de woningwaardering package.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+## Welk signaal kies je
+
+| Situatie                                                                                                                                       | Signaal                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| De package kan voor de eenheid niets berekenen. Een voorbeeld: het stelsel ontbreekt, of de peildatum valt buiten de ondersteunde periode.      | `raise`                                    |
+| Er is een toestand die niet kan voorkomen als de code en de lookuptabellen kloppen. Een voorbeeld: een lookup geeft geen resultaat.            | `raise`                                    |
+| Input ontbreekt of is ongeldig. Daardoor slaat de package een onderdeel over of gebruikt hij een standaardwaarde.                              | `warnings.warn(..., UserWarning)`          |
+| Input heeft een verouderde vorm.                                                                                                               | `warnings.warn(..., DeprecationWarning)`   |
+| Het totaal van een stelselgroep, de punten, opslag of aftrek van een criterium, of een keuze in de berekening die de punten verandert.         | `logger.info`                              |
+| Een tussenwaarde, een stap in de berekening of een criterium dat niet van toepassing is.                                                       | `logger.debug`                             |
+| Een probleem in de omgeving, waar de package omheen werkt. Een voorbeeld: de locale ontbreekt.                                                 | `logger.warning`                           |
+| Een exceptie die niemand afvangt. Alleen de exception hook in `_setup.py` gebruikt dit level.                                                  | `logger.error`                             |
+
+Meld een inputprobleem één keer met `warnings.warn()`.
+Meld daarna het gevolg voor de punten met `logger.info`.
+Een voorbeeld: ONZ meldt "geen WOZ-waarde" als warning en "Laagste puntenaantal wordt toegepast" als INFO.
+
+Soms is een criterium niet van toepassing omdat de voorwaarde ontbreekt, zoals bij "Eenheid (…): is geen zorgwoning".
+Gebruik dan `logger.debug`.
+Als een andere beleidsregel het criterium uitsluit, is dat een keuze in de berekening.
+Gebruik dan `logger.info`.
+
+## Tekst van een melding
+
+- Schrijf de melding in het Nederlands, met de termen uit `GLOSSARY.md` in de root van de repository. Tekst uit een externe library blijft zoals hij is.
+- Gaat de melding over één eenheid of één ruimte? Begin de melding dan met `Eenheid ({eenheid.id}):` of `Ruimte '{ruimte.naam}' ({ruimte.id}):`.
+
+## Eén melding per eenheid
+
+Gedeelde code geeft een melding niet meer dan één keer per eenheid.
+Roept een tweede stelselgroep dezelfde berekening aan? Gebruik dan het resultaat opnieuw, en bereken het niet nog een keer.
+Een test bewaakt dit.
 
 ## Warnings
 
@@ -32,4 +54,3 @@ Ook als logging uitstaat, blijven deze waarschuwingen zichtbaar via _stderr_.
 
 In de stelselgroepen gebruiken we doorgaans `warnings.warn()` in plaats van het raisen van een exceptie.
 Daardoor kunnen stelselgroepen waarvoor de data wel compleet genoeg is nog steeds worden berekend, mits `warnings.simplefilter` op `default` staat.
-
