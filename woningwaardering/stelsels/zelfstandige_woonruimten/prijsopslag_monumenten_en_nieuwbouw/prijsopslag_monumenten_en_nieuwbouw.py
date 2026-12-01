@@ -69,14 +69,9 @@ class PrijsopslagMonumentenEnNieuwbouw(Stelselgroep):
 
         woningwaardering_groep.opslagpercentage = opslagpercentage
 
-        if opslagpercentage > 0:
-            logger.info(
-                f"Eenheid ({eenheid.id}) krijgt een opslagpercentage van {opslagpercentage}% voor {self.stelselgroep.naam}"
-            )
-        else:
-            logger.info(
-                f"Eenheid ({eenheid.id}) krijgt geen opslagpercentage voor {self.stelselgroep.naam}"
-            )
+        logger.info(
+            f"Eenheid ({eenheid.id}) krijgt in totaal {woningwaardering_groep.punten} punten en een opslagpercentage van {opslagpercentage:.0%} voor {self.stelselgroep.naam}"
+        )
 
         return woningwaardering_groep
 
