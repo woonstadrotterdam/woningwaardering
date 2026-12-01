@@ -145,9 +145,11 @@ def test_classificeer_ruimte_zolder_als_vertrek_aangeleverd_wordt_overige_ruimte
 
     De VERA-definitie van `zolder` is een ruimte "die qua oppervlakte en stahoogte
     geschikt is om als vertrek te worden gekwalificeerd, maar die niet voldoet aan de
-    afwerkingseisen". Daarmee is niet voldaan aan de eis dat het dak beschoten is, dus
-    een `zolder` kan nooit als vertrek worden gewaardeerd — ook niet met een vaste trap
-    en ruim voldoende oppervlakte. Vanaf 4 m² is dat geen 4 m²-fallback, dus warning.
+    afwerkingseisen". Onze interpretatie: een `zolder` voldoet niet aan de
+    afwerkingseisen van een vertrek en is daarom nooit een vertrek, ook niet met een
+    vaste trap en ruim voldoende oppervlakte. Dat betekent niet dat het dak niet
+    beschoten is: de `zolder` telt mee als overige ruimte. Vanaf 4 m² is dat geen
+    4 m²-fallback, dus warning.
     """
     ruimte = maak_zolder(Ruimtesoort.vertrek, oppervlakte, bouwkundige_elementen)
 

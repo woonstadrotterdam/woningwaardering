@@ -251,12 +251,15 @@ Een zolderruimte kan worden gewaardeerd als een vertrek of een overige ruimte. O
 
 > [!NOTE]
 >
-> - De `Ruimtedetailsoort` bepaalt of een zolderruimte een vertrek kan zijn. Alleen een `zoldervertrek` voldoet aan eis 2: VERA omschrijft die als een ruimte "die zowel qua oppervlakte en stahoogte als afwerking geschikt is om als vertrek te worden gekwalificeerd". Een `zolder` is "qua oppervlakte en stahoogte geschikt (...), maar (...) voldoet niet aan de afwerkingseisen" en wordt daarom nooit als vertrek gewaardeerd.
-> - Beide detailsoorten beschrijven volgens VERA een ruimte onder het dak **met** vaste trap. De detailsoort draagt eis 1 dus zelf; alleen het `Bouwkundigelement` `vlizotrap` weerspreekt dat. Staan er zowel een `trap` als een `vlizotrap` op de ruimte, dan is de vaste trap leidend.
+> - De `Ruimtedetailsoort` bepaalt of een zolderruimte een vertrek kan zijn. Alleen een `zoldervertrek` kan een vertrek zijn: VERA omschrijft die als een ruimte "die zowel qua oppervlakte en stahoogte als afwerking geschikt is om als vertrek te worden gekwalificeerd". Een `zolder` is een ruimte "die qua oppervlakte en stahoogte geschikt is om als vertrek te worden gekwalificeerd, maar die niet voldoet aan de afwerkingseisen". VERA zegt niet welke afwerkingseisen. Onze interpretatie: een `zolder` voldoet niet aan de afwerkingseisen van een vertrek en wordt daarom nooit als vertrek gewaardeerd. Dat betekent niet dat het dak niet beschoten is.
+> - VERA omschrijft een `zolder` als een ruimte onder het dak **met** vaste trap. Voor een `zoldervertrek` noemt VERA geen trap; de package neemt ook daar een vaste trap aan. Alleen het `Bouwkundigelement` `vlizotrap` zonder `trap` weerspreekt dat. Staan er zowel een `trap` als een `vlizotrap` op de ruimte, dan is de vaste trap leidend.
 > - Een `zoldervertrek` van minimaal 4m2 wordt gewaardeerd onder `Oppervlakte van vertrekken`, mits deze wordt ingeschoten met `ruimtesoort` `vertrek`.
 > - Voldoet een zolderruimte niet aan die eisen, dan wordt gekeken of deze als overige ruimte kan worden gewaardeerd. Dat gebeurt ook wanneer de ruimte is ingeschoten met `ruimtesoort` `vertrek`, net zoals bij andere vertrekken die de minimale oppervlakte van 4m2 niet halen (zie 2.2.1.2).
 > - Andersom geldt dit niet: een zolderruimte die is ingeschoten met `ruimtesoort` `overige ruimte` wordt nooit als vertrek gewaardeerd.
-> - Een zolderruimte van minimaal 2m2 wordt daarmee altijd gewaardeerd onder `Oppervlakte van overige ruimten`. Is er een `vlizotrap` en geen `trap`, dan geldt daarbij de puntenaftrek van 2.2.2.3.
+> - Een zolderruimte van minimaal 2m2 die geen vertrek is, wordt gewaardeerd onder `Oppervlakte van overige ruimten`. Is er een `vlizotrap` en geen `trap`, dan geldt daarbij de puntenaftrek van 2.2.2.3.
+> - De wettekst ([Bijlage I, onder A, toelichting rubriek 2](https://wetten.overheid.nl/BWBR0003237/2026-01-01#BijlageI_DivisieA_Divisie_Divisie2), via Bijlage I onder B) stelt ook voor de waardering als overige ruimte twee voorwaarden: "Bij een zolder wordt daarnaast als voorwaarde gesteld dat het dak beschoten is en dat de zolderruimte via een tot woning behorende trap bereikbaar is. Indien aan deze voorwaarden niet is voldaan, tellen die ruimten bij de woningwaardering niet mee." Het beleidsboek noemt het beschoten dak alleen bij een zolderruimte als vertrek. De package volgt hier de wettekst.
+> - De input zegt niets over het dak. De package neemt aan dat het dak van een zolderruimte beschoten is: een zolderruimte met een onbeschoten dak levert de aanleveraar niet aan. De package neemt ook aan dat de trap bij de woning hoort.
+> - Een `vliering` krijgt geen punten.
 
 ##### 2.2.1.4 Aangrenzende ruimten met een open doorgang
 
