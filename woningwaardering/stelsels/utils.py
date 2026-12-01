@@ -32,24 +32,24 @@ from woningwaardering.vera.referentiedata.eenheidmonument import (
 )
 from woningwaardering.vera.utils import heeft_bouwkundig_element
 
-# Detailsoorten die een zolderruimte zijn. Beide vallen onder dezelfde zolderregels:
+# Detailsoorten die een zolderruimte zijn. Ze vallen onder dezelfde zolderregels:
 # de classificatie als vertrek of overige ruimte (2.2.1.3) én de puntenaftrek voor een
 # zolderruimte zonder vaste trap (2.2.2.3). Classificatie en correctie delen deze
 # definitie, zodat ze niet uit elkaar kunnen lopen.
 #
-# Alleen een `zoldervertrek` kan een vertrek zijn. De VERA-definities dragen de eis uit
-# 2.2.1.3 dat het dak beschoten is: een `zolder` is "qua oppervlakte en stahoogte
-# geschikt om als vertrek te worden gekwalificeerd, maar (...) voldoet niet aan de
-# afwerkingseisen", terwijl een `zoldervertrek` "zowel qua oppervlakte en stahoogte als
-# afwerking geschikt is om als vertrek te worden gekwalificeerd". Een `zolder` valt
-# daarom altijd terug op de waardering als overige ruimte.
+# Wettekst, Bijlage I onder A, toelichting rubriek 2: "Bij een zolder wordt daarnaast
+# als voorwaarde gesteld dat het dak beschoten is en dat de zolderruimte via een tot
+# woning behorende trap bereikbaar is. Indien aan deze voorwaarden niet is voldaan,
+# tellen die ruimten bij de woningwaardering niet mee."
 #
-# `vliering` hoort hier bewust niet bij: die is volgens VERA "uitsluitend geschikt voor
-# opslag" en heeft onvoldoende oppervlakte en/of stahoogte voor een verblijfsruimte.
+# De aannames over het dak en de trap, en de interpretatie van de detailsoorten,
+# staan in de implementatietoelichting: zelfstandig onder 2.2.2.3, onzelfstandig
+# onder 2.2.1.3.
 ZOLDER_DETAIL_SOORTEN = frozenset(
     {
         Ruimtedetailsoort.zolder,
         Ruimtedetailsoort.zoldervertrek,
+        Ruimtedetailsoort.vliering,
     }
 )
 
@@ -80,10 +80,13 @@ def controleer_peildatum(peildatum: date) -> None:
 def heeft_vaste_trap(ruimte: EenhedenRuimte) -> bool:
     """Bepaalt of een zolderruimte via een vaste trap bereikbaar is.
 
-    De VERA-detailsoorten `zolder` en `zoldervertrek` beschrijven beide een ruimte onder
-    het dak met een vaste trap. De detailsoort stelt die trap dus; alleen een expliciet
-    gemodelleerde `vlizotrap` weerspreekt dat. Staan er zowel een `trap` als een
-    `vlizotrap` op de ruimte, dan is de vaste trap leidend.
+    VERA omschrijft een `zolder` als een ruimte onder het dak met vaste trap. Voor een
+    `zoldervertrek` noemt VERA geen trap; de package neemt ook daar een vaste trap aan.
+    Alleen een `vlizotrap` zonder `trap` op de ruimte weerspreekt dat. Staan er zowel
+    een `trap` als een `vlizotrap` op de ruimte, dan is de vaste trap leidend.
+
+    Een `vliering` is volgens VERA een ruimte "zonder vaste trap". Die heeft alleen een
+    vaste trap als er een `trap` op de ruimte staat.
 
     Args:
         ruimte (EenhedenRuimte): De zolderruimte om te beoordelen.
@@ -93,6 +96,9 @@ def heeft_vaste_trap(ruimte: EenhedenRuimte) -> bool:
     """
     if heeft_bouwkundig_element(ruimte, Bouwkundigelementdetailsoort.trap):
         return True
+
+    if ruimte.detail_soort == Ruimtedetailsoort.vliering:
+        return False
 
     return not heeft_bouwkundig_element(ruimte, Bouwkundigelementdetailsoort.vlizotrap)
 
@@ -478,8 +484,9 @@ _ALTIJD_VERTREK_DETAIL_SOORTEN = frozenset(
 
 # Binnenruimten die op basis van `Ruimtesoort` en oppervlakte in rubriek 1 of 2 gewaardeerd mogen worden.
 # De VERA-parent van een `Ruimtedetailsoort` bepaalt namelijk niet of het in rubriek 1 of 2 gewaardeerd mag worden:
-# schacht, kast, meterruimte, technische_ruimte en
-# vliering hebben parent overige_ruimten maar staan hier bewust niet.
+# schacht, kast, meterruimte en technische_ruimte hebben parent overige_ruimten maar
+# staan hier bewust niet. Een vliering staat hier ook niet: die volgt de zolderregels
+# (zie `ZOLDER_DETAIL_SOORTEN`).
 _VERTREK_OF_OVERIGE_DETAIL_SOORTEN = frozenset(
     {
         Ruimtedetailsoort.woonkamer,
@@ -670,14 +677,14 @@ def _classificeer_ruimte(
     if ruimte.detail_soort in ZOLDER_DETAIL_SOORTEN:
         # 2.2.1.3 Zolderruimte als vertrek
         # Om een zolderruimte als vertrek te kunnen aanmerken moet het dak beschoten zijn
-        # en moet de ruimte via een vaste trap bereikbaar zijn. De eerste eis zit in de
-        # VERA-detailsoort: alleen een `zoldervertrek` voldoet aan de afwerkingseisen,
-        # een `zolder` niet. Daarnaast gelden de gewone vertrekeisen, waaronder de
-        # minimale oppervlakte van 4,00 m² (2.2.1.2).
+        # en moet de ruimte via een vaste trap bereikbaar zijn. Alleen een
+        # `zoldervertrek` voldoet volgens VERA aan de afwerkingseisen van een vertrek
+        # (zie `ZOLDER_DETAIL_SOORTEN`). Daarnaast gelden de gewone vertrekeisen,
+        # waaronder de minimale oppervlakte van 4,00 m² (2.2.1.2).
         if ruimte.soort == Ruimtesoort.vertrek:
             if ruimte.detail_soort != Ruimtedetailsoort.zoldervertrek:
                 logger.debug(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) is geen {Ruimtedetailsoort.zoldervertrek.naam} en voldoet daarmee niet aan de afwerkingseisen voor {Ruimtesoort.vertrek.naam}: er wordt gekeken of de ruimte als {Ruimtesoort.overige_ruimten.naam} gewaardeerd kan worden."
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) is geen {Ruimtedetailsoort.zoldervertrek.naam} en kan daarom geen {Ruimtesoort.vertrek.naam} zijn: er wordt gekeken of de ruimte als {Ruimtesoort.overige_ruimten.naam} gewaardeerd kan worden."
                 )
             elif heeft_vaste_trap(ruimte) and opp_met_kasten >= Decimal("4"):
                 logger.debug(
@@ -695,9 +702,22 @@ def _classificeer_ruimte(
         # ruimte als overige ruimte gewaardeerd. Een zolderruimte die als vertrek is
         # aangeleverd valt hier dus op terug, net zoals dat voor andere vertrekken
         # gebeurt die de minimale oppervlakte niet halen (2.2.1.2). De wettekst stelt
-        # voor de waardering als overige ruimte alleen als eis dat "de zolderruimte via
-        # een tot woning behorende trap bereikbaar is" (Bijlage I, rubriek 2); een
-        # vlizotrap volstaat daarvoor, met de puntenaftrek uit 2.2.2.3 als gevolg.
+        # ook voor de waardering als overige ruimte twee voorwaarden: een beschoten dak
+        # en een trap die bij de woning hoort (zie `ZOLDER_DETAIL_SOORTEN`). Een
+        # vlizotrap is zo'n trap, met de puntenaftrek uit 2.2.2.3 als gevolg. Een
+        # `vliering` heeft volgens VERA geen vaste trap: zonder `trap` of `vlizotrap`
+        # telt ze niet mee.
+        if ruimte.detail_soort == Ruimtedetailsoort.vliering and not (
+            heeft_bouwkundig_element(ruimte, Bouwkundigelementdetailsoort.trap)
+            or heeft_bouwkundig_element(ruimte, Bouwkundigelementdetailsoort.vlizotrap)
+        ):
+            logger.debug(
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een "
+                f"{Ruimtedetailsoort.vliering.naam} zonder trap of vlizotrap: Ruimte "
+                "wordt niet gewaardeerd."
+            )
+            return None
+
         if ruimte.soort in [Ruimtesoort.vertrek, Ruimtesoort.overige_ruimten]:
             if opp_met_kasten >= Decimal("2"):
                 return Ruimtesoort.overige_ruimten
