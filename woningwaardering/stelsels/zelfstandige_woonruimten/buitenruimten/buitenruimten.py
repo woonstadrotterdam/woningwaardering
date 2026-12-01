@@ -1,4 +1,3 @@
-import warnings
 from collections import defaultdict
 from datetime import date
 from decimal import Decimal
@@ -125,7 +124,7 @@ class Buitenruimten(Stelselgroep):
             aftrek = max_punten - punten
 
             logger.info(
-                f"Eenheid ({eenheid.id}): maximaal aantal punten voor {Woningwaarderingstelselgroep.buitenruimten.naam} overschreden ({punten} > {max_punten}). {aftrek} punt(en) aftrek."
+                f"Eenheid ({eenheid.id}): maximaal aantal punten voor {Woningwaarderingstelselgroep.buitenruimten.naam} overschreden ({punten} > {max_punten}). {aftrek} punt(en) aftrek"
             )
             waarderingsgroep_builder.met_onderliggend(
                 id="maximering",
@@ -140,15 +139,16 @@ class Buitenruimten(Stelselgroep):
         totaal_criteria: dict[WaarderingBuilder, int],
     ) -> Iterator[WaarderingBuilder]:
         if classificeer_ruimte(ruimte) != Ruimtesoort.buitenruimte:
-            logger.debug(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {Woningwaarderingstelselgroep.buitenruimten.naam}."
+            utils.meld_niet_meetellende_ruimte(
+                ruimte, Woningwaarderingstelselgroep.buitenruimten
             )
             return
 
         if not ruimte.oppervlakte:
-            warnings.warn(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen oppervlakte",
-                UserWarning,
+            utils.meld_ontbrekend_veld(
+                ruimte,
+                "oppervlakte",
+                f"telt niet mee voor {Woningwaarderingstelselgroep.buitenruimten.naam}",
             )
             return
 
@@ -156,7 +156,7 @@ class Buitenruimten(Stelselgroep):
         # nooit hier.
         if hoort_altijd_in_gemeenschappelijke_parkeerruimten(ruimte.detail_soort):
             logger.debug(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een Type I/II/III-parkeerplek en telt daarom niet mee voor {Woningwaarderingstelselgroep.buitenruimten.naam}."
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een Type I/II/III-parkeerplek en telt daarom niet mee voor {Woningwaarderingstelselgroep.buitenruimten.naam}"
             )
             return
 
@@ -168,7 +168,7 @@ class Buitenruimten(Stelselgroep):
         # heeft in het zelfstandige stelsel geen betekenis en hoort leeg te zijn.
         if hoort_prive_in_buitenruimten(ruimte.detail_soort) and not is_prive(ruimte):
             logger.debug(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een gemeenschappelijke {ruimte.detail_soort.naam if ruimte.detail_soort else ''} en telt daarom niet mee voor {Woningwaarderingstelselgroep.buitenruimten.naam}."
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een gemeenschappelijke {ruimte.detail_soort.naam if ruimte.detail_soort else ''} en telt daarom niet mee voor {Woningwaarderingstelselgroep.buitenruimten.naam}"
             )
             return
 
@@ -179,18 +179,18 @@ class Buitenruimten(Stelselgroep):
             # meter, 1,50 meter (hoogte, breedte, diepte). Let op: VERA definieert deze in millimeters.
             if not voldoet_aan_minimumafmeting_gemeenschappelijke_buitenruimte(ruimte):
                 logger.debug(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een met {aantal_adressen} gedeelde buitenruimte met een (h, l, b) kleiner dan (2000, 1500, 1500) mm en wordt daarom niet gewaardeerd."
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een met {aantal_adressen} gedeelde buitenruimte met een (h, l, b) kleiner dan (2000, 1500, 1500) mm en wordt daarom niet gewaardeerd"
                 )
                 return
-            logger.debug(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een met {aantal_adressen} gedeelde buitenruimte van {ruimte.oppervlakte}m2 en telt mee voor {Woningwaarderingstelselgroep.buitenruimten.naam}"
+            logger.info(
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een met {aantal_adressen} gedeelde buitenruimte van {ruimte.oppervlakte}m² en telt mee voor {Woningwaarderingstelselgroep.buitenruimten.naam}"
             )
             gedeeld_met = waarderingsgroep_builder.gedeeld_met(
                 aantal_adressen=aantal_adressen,
             )
         else:
             logger.info(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een privé-buitenruimte van {ruimte.oppervlakte}m2 en telt mee voor {Woningwaarderingstelselgroep.buitenruimten.naam}"
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een privé-buitenruimte van {ruimte.oppervlakte}m² en telt mee voor {Woningwaarderingstelselgroep.buitenruimten.naam}"
             )
             gedeeld_met = waarderingsgroep_builder.gedeeld_met()
 
@@ -221,7 +221,7 @@ class Buitenruimten(Stelselgroep):
         # of ruimten zonder oppervlakte) — dan zijn er ook geen punten.
         if not totaal_criteria:
             logger.info(
-                f"Eenheid ({eenheid.id}) heeft geen gewaardeerde buitenruimten of loggia. Vijf minpunten voor geen buitenruimten toegepast."
+                f"Eenheid ({eenheid.id}) heeft geen gewaardeerde buitenruimten of loggia. Vijf minpunten voor geen buitenruimten toegepast"
             )
             waarderingsgroep_builder.met_onderliggend(
                 id="geen_buitenruimten",
@@ -234,7 +234,7 @@ class Buitenruimten(Stelselgroep):
         # Voor de aanwezigheid van privé-buitenruimte(n) worden 2 punten toegekend.
         if heeft_gewaardeerde_prive_buitenruimte:
             logger.info(
-                f"Eenheid ({eenheid.id}): privé buitenruimten aanwezig. 2 punten worden toegekend."
+                f"Eenheid ({eenheid.id}): privé buitenruimten aanwezig. 2 punten worden toegekend"
             )
             waarderingsgroep_builder.met_onderliggend(
                 id="prive_buitenruimten_aanwezig",

@@ -43,6 +43,9 @@ class GemeenschappelijkeParkeerruimten(Stelselgroep):
 
         if not eenheid.ruimten:
             warnings.warn(f"Eenheid ({eenheid.id}): geen ruimten gevonden")
+            logger.info(
+                f"Eenheid ({eenheid.id}) krijgt geen punten voor {self.stelselgroep.naam}"
+            )
             return waarderingsgroep_builder.build()
 
         for ruimte in eenheid.ruimten:

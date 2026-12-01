@@ -64,19 +64,26 @@ def waardeer_gemeenschappelijke_parkeerruimte(
       onzelfstandige woonruimten op het adres.
     """
     if ruimte.detail_soort is None:
-        warnings.warn(f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen detailsoort")
+        utils.meld_ontbrekend_veld(
+            ruimte,
+            "detailsoort",
+            f"telt niet mee voor {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}",
+        )
         return
 
     if ruimte.detail_soort in VERVALLEN_PARKEERGARAGE_DETAILSOORTEN:
         warnings.warn(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft als ruimtedetailsoort {ruimte.detail_soort}. Gebruik {Ruimtedetailsoort.parkeerplek_in_inpandige_afgesloten_parkeergarage}, {Ruimtedetailsoort.parkeerplek_in_uitpandige_afgesloten_parkeergarage}, {Ruimtedetailsoort.parkeerplek_buiten_met_dak_behorend_bij_complex}, {Ruimtedetailsoort.parkeerplek_buiten_behorend_bij_complex} of {Ruimtedetailsoort.carport} als detailsoort om in aanmerking te komen voor een waardering onder {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}.",
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft als ruimtedetailsoort {ruimte.detail_soort}. Gebruik {Ruimtedetailsoort.parkeerplek_in_inpandige_afgesloten_parkeergarage}, {Ruimtedetailsoort.parkeerplek_in_uitpandige_afgesloten_parkeergarage}, {Ruimtedetailsoort.parkeerplek_buiten_met_dak_behorend_bij_complex}, {Ruimtedetailsoort.parkeerplek_buiten_behorend_bij_complex} of {Ruimtedetailsoort.carport} als detailsoort om in aanmerking te komen voor een waardering onder {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}",
             UserWarning,
+        )
+        logger.info(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}"
         )
         return
 
     if not is_parkeerruimte(ruimte.detail_soort):
-        logger.debug(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft detailsoort {ruimte.detail_soort} en valt buiten de parkeerregels."
+        utils.meld_niet_meetellende_ruimte(
+            ruimte, Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten
         )
         return
 
@@ -84,7 +91,7 @@ def waardeer_gemeenschappelijke_parkeerruimte(
         # Een privé-carport of privé-parkeerplaats wordt in rubriek 8
         # Buitenruimten gewaardeerd; hier zou dat dubbeltelling opleveren.
         logger.debug(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een privé {ruimte.detail_soort.naam} en wordt gewaardeerd onder {Woningwaarderingstelselgroep.buitenruimten.naam}."
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een privé {ruimte.detail_soort.naam} en wordt gewaardeerd onder {Woningwaarderingstelselgroep.buitenruimten.naam}"
         )
         return
 
@@ -94,26 +101,35 @@ def waardeer_gemeenschappelijke_parkeerruimte(
         ruimte
     ):
         warnings.warn(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een gemeenschappelijke {Ruimtedetailsoort.parkeerplaats}. Gebruik Type I, II of III ({Ruimtedetailsoort.parkeerplek_in_inpandige_afgesloten_parkeergarage}, {Ruimtedetailsoort.parkeerplek_in_uitpandige_afgesloten_parkeergarage}, {Ruimtedetailsoort.parkeerplek_buiten_met_dak_behorend_bij_complex} of {Ruimtedetailsoort.parkeerplek_buiten_behorend_bij_complex}) voor een gemeenschappelijke parkeerplek: deze wordt nu gewaardeerd als Type III.",
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een gemeenschappelijke {Ruimtedetailsoort.parkeerplaats}. Gebruik Type I, II of III ({Ruimtedetailsoort.parkeerplek_in_inpandige_afgesloten_parkeergarage}, {Ruimtedetailsoort.parkeerplek_in_uitpandige_afgesloten_parkeergarage}, {Ruimtedetailsoort.parkeerplek_buiten_met_dak_behorend_bij_complex} of {Ruimtedetailsoort.parkeerplek_buiten_behorend_bij_complex}) voor een gemeenschappelijke parkeerplek: deze wordt nu gewaardeerd als Type III",
             UserWarning,
         )
 
     if ruimte.oppervlakte is None:
-        warnings.warn(f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen oppervlakte")
+        utils.meld_ontbrekend_veld(
+            ruimte,
+            "oppervlakte",
+            f"telt niet mee voor {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}",
+        )
         return
 
     if ruimte.gedeeld_met_aantal_adressen is None:
         warnings.warn(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen 'gedeeld_met_aantal_adressen'. De waardering gaat uit van 1 (niet gedeeld). Zet 'gedeeld_met_aantal_adressen' >= 2 wanneer de ruimte gedeeld is."
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen 'gedeeld_met_aantal_adressen'. De waardering gaat uit van 1 (niet gedeeld). Zet 'gedeeld_met_aantal_adressen' >= 2 wanneer de ruimte gedeeld is"
         )
 
     if not voldoet_aan_oppervlakte_eis(ruimte):
         # 2.10.3 Een parkeerplek heeft een oppervlakte van minimaal 12 m².
         # De laadpaal volgt de ruimte en wordt dan in rubriek 12 gewaardeerd.
         logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) voldoet niet aan de eis van {MINIMALE_OPPERVLAKTE_PARKEERVAK}m2 voor een parkeervak."
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) voldoet niet aan de eis van {MINIMALE_OPPERVLAKTE_PARKEERVAK}m² voor een parkeervak"
         )
         return
+
+    if ruimte.gedeeld_met_aantal_adressen is None:
+        logger.info(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) krijgt de punten voor {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam} voor 1 adres"
+        )
 
     type_parkeerruimte = parkeertype(ruimte)
     if type_parkeerruimte is None:  # pragma: no cover - afgevangen door de guards
@@ -139,7 +155,7 @@ def waardeer_gemeenschappelijke_parkeerruimte(
     criterium_id = _parkeer_criterium_id(weergavenaam, type_parkeerruimte)
 
     logger.info(
-        f"Ruimte '{ruimte.naam}' ({ruimte.id}) wordt gewaardeerd als parkeerplek '{type_parkeerruimte}'."
+        f"Ruimte '{ruimte.naam}' ({ruimte.id}) wordt gewaardeerd als parkeerplek '{type_parkeerruimte}'"
     )
 
     plek = gedeeld_met_laag.met_onderliggend(
@@ -160,7 +176,7 @@ def waardeer_gemeenschappelijke_parkeerruimte(
         totaal_punten_laadpaal = PUNTEN_PER_LAADPAAL * Decimal(laadpalen) / deler
 
         logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft {laadpalen} laadpaal/laadpalen bij '{type_parkeerruimte}'."
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft {laadpalen} laadpaal/laadpalen bij '{type_parkeerruimte}'"
         )
 
         laadpaal = gedeeld_met_laag.met_onderliggend(

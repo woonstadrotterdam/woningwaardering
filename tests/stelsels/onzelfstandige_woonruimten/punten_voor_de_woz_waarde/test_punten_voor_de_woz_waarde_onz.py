@@ -238,7 +238,7 @@ def test_woonplaatscode_zonder_corop_gebied_krijgt_met_waarschuwing_geen_waarder
 
     with pytest.warns(
         UserWarning,
-        match="Geen COROP-gebied gevonden voor woonplaats Rotjeknor met woonplaatscode 0100",
+        match="geen COROP-gebied gevonden voor woonplaats Rotjeknor met woonplaatscode 0100",
     ) as waarschuwingen:
         groep = punten_voor_de_woz_waarde.waardeer(eenheid)
 

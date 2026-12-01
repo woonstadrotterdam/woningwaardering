@@ -151,12 +151,13 @@ def test_minimum_van_40_punten_geldt_vanaf_110_punten_voor_de_rubrieken_1_tot_en
         (Woningwaarderingstelselgroep.sanitair, overige_punten - 90.0),
     )
 
+    # Zonder WOZ-punten: het minimum hangt hier alleen van rubriek 1-10 af.
+    punten_rubriek_12 = stelselgroep._punten_rubriek_12(
+        eenheid, resultaat, Decimal("0")
+    )
     assert (
         stelselgroep._bereken_minimum_punten_nieuwbouw(
-            # Zonder WOZ-punten: het minimum hangt hier alleen van rubriek 1-10 af.
-            eenheid,
-            resultaat,
-            Decimal("0"),
+            eenheid, resultaat, punten_rubriek_12
         )
         == verwacht_minimum
     )
@@ -188,8 +189,11 @@ def test_de_verhoging_van_een_zorgwoning_in_de_110_puntentoets_rekent_over_de_ru
 
     # Met WOZ-punten: 80 + 35% × (80 + 27,5) = 80 + 37,75 = 117,75, dus minimum.
     # Zonder WOZ-punten: 80 + 35% × 80 = 80 + 28 = 108, dus geen minimum.
+    punten_rubriek_12 = stelselgroep._punten_rubriek_12(eenheid, resultaat, woz_punten)
     assert (
-        stelselgroep._bereken_minimum_punten_nieuwbouw(eenheid, resultaat, woz_punten)
+        stelselgroep._bereken_minimum_punten_nieuwbouw(
+            eenheid, resultaat, punten_rubriek_12
+        )
         == verwacht_minimum
     )
 
@@ -229,7 +233,12 @@ def test_een_laadpaal_in_rubriek_12_telt_mee_in_de_110_puntentoets(
     )
 
     # 108 + 2 = 110: precies op de drempel.
+    punten_rubriek_12 = stelselgroep._punten_rubriek_12(
+        eenheid, resultaat, Decimal("0")
+    )
     assert (
-        stelselgroep._bereken_minimum_punten_nieuwbouw(eenheid, resultaat, Decimal("0"))
+        stelselgroep._bereken_minimum_punten_nieuwbouw(
+            eenheid, resultaat, punten_rubriek_12
+        )
         == verwacht_minimum
     )

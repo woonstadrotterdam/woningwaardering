@@ -263,7 +263,7 @@ def _waardeer_verkoeld_en_of_verwarmd_vertrek(
             )
             if maximeren and totaal_punten_verkoeld[gedeeld] > 2:
                 logger.info(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): Maximaal aantal punten voor verkoelde vertrekken overschreden. Een aftrek van 1 punt wordt toegepast."
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): maximaal aantal punten voor verkoelde vertrekken overschreden. Een aftrek van 1 punt wordt toegepast"
                 )
                 yield (
                     ruimte,

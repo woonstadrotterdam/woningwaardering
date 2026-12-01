@@ -17,6 +17,7 @@ from woningwaardering.stelsels.gedeelde_logica.aanrecht import (
 from woningwaardering.stelsels.utils import (
     gedeeld_met_adressen,
     gedeeld_met_onzelfstandige_woonruimten,
+    meld_ontbrekend_veld,
     weergavenaam,
 )
 from woningwaardering.vera.bvg.generated import (
@@ -162,7 +163,11 @@ def waardeer_sanitair(
     wastafel_uitzonderingsruimte: EenhedenRuimte | None = None,
 ) -> list[WaarderingBuilder]:
     if ruimte.detail_soort is None:
-        warnings.warn(f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen detailsoort.")
+        meld_ontbrekend_veld(
+            ruimte,
+            "detailsoort",
+            f"telt niet mee voor {Woningwaarderingstelselgroep.sanitair.naam}",
+        )
         return []
 
     ruimte_criterium = waarderingsgroep_builder.met_subgroep(
@@ -260,7 +265,7 @@ def _waardeer_toiletten(
 
             if aantal_toiletten > 0:
                 logger.info(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): {aantal_toiletten}x een {toiletsoort.naam} voor {Woningwaarderingstelselgroep.sanitair.naam}."
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): {aantal_toiletten}x een {toiletsoort.naam} voor {Woningwaarderingstelselgroep.sanitair.naam}"
                 )
                 yield waarderingsgroep_builder.met_onderliggend(
                     id=toiletsoort.name,
@@ -397,7 +402,7 @@ def _waardeer_wastafels(
 
         if aantal_spoelbakken > 0:
             logger.info(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}): spoelbak in aanrecht < 1m telt als wastafel mee voor {Woningwaarderingstelselgroep.sanitair.naam}."
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}): spoelbak in aanrecht < 1m telt als wastafel mee voor {Woningwaarderingstelselgroep.sanitair.naam}"
             )
             yield waarderingsgroep_builder.met_onderliggend(
                 id="spoelbak_in_aanrecht",
@@ -409,7 +414,7 @@ def _waardeer_wastafels(
 
         if aantal_wastafels > 0:
             logger.info(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}): {aantal_wastafels}x een {wastafelsoort.naam} voor {Woningwaarderingstelselgroep.sanitair.naam}."
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}): {aantal_wastafels}x een {wastafelsoort.naam} voor {Woningwaarderingstelselgroep.sanitair.naam}"
             )
             yield waarderingsgroep_builder.met_onderliggend(
                 id=wastafelsoort.name,
@@ -428,7 +433,7 @@ def _waardeer_wastafels(
             and ruimte is not uitzonderingsruimte
         ):
             logger.info(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}): {punten_voor_wastafels} punten voor {wastafelsoort.naam} in {ruimte.detail_soort.naam if ruimte.detail_soort else ruimte.naam}. Correctie wordt toegepast ivm maximaal {punten_per_wastafel} punt."
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}): {punten_voor_wastafels} punten voor {wastafelsoort.naam} in {ruimte.detail_soort.naam if ruimte.detail_soort else ruimte.naam}. Correctie wordt toegepast ivm maximaal {punten_per_wastafel} punt"
             )
             yield waarderingsgroep_builder.met_onderliggend(
                 id=f"max_punten_{wastafelsoort.name}",
@@ -449,7 +454,7 @@ def _waardeer_wastafels(
     if totaal_aantal_wastafels < aantal_ingebouwde_kasten:
         warnings.warn(
             f"Ruimte '{ruimte.naam}' ({ruimte.id}): {totaal_aantal_wastafels} wastafel(s) zijn minder dan het aantal ingebouwde kasten met wastafel ({aantal_ingebouwde_kasten})."
-            f" Een wastafel in een {Installatiesoort.ingebouwd_kastje_met_in_of_opgebouwde_wastafel.naam} moet apart worden meegegeven."
+            f" Een wastafel in een {Installatiesoort.ingebouwd_kastje_met_in_of_opgebouwde_wastafel.naam} moet apart worden meegegeven"
         )
 
 
@@ -528,12 +533,18 @@ def _waardeer_installaties(
             # Geen waardering voor extra voorzieningen indien er geen wastafel in de ruimte is
             if totaal_aantal_wastafels == 0:
                 warnings.warn(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): geen wastafel aanwezig in {detail_soort.naam}, extra voorzieningen worden niet gewaardeerd."
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): geen wastafel aanwezig in {detail_soort.naam}, extra voorzieningen worden niet gewaardeerd"
+                )
+                logger.info(
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): extra voorzieningen tellen niet mee voor {Woningwaarderingstelselgroep.sanitair.naam}"
                 )
             # Geen waardering voor extra voorzieningen indien er geen douche of bad in de ruimte is
             elif not bad_en_of_douche_aanwezig:
                 warnings.warn(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): geen bad of douche aanwezig in {detail_soort.naam}, extra voorzieningen worden niet gewaardeerd."
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): geen bad of douche aanwezig in {detail_soort.naam}, extra voorzieningen worden niet gewaardeerd"
+                )
+                logger.info(
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): extra voorzieningen tellen niet mee voor {Woningwaarderingstelselgroep.sanitair.naam}"
                 )
             elif totaal_aantal_wastafels > 0 and bad_en_of_douche_aanwezig:
                 voorzieningen_criterium: WaarderingBuilder | None = None
@@ -559,7 +570,7 @@ def _waardeer_installaties(
                     totaal_punten_voorzieningen += punten
 
                     logger.info(
-                        f"Ruimte '{ruimte.naam}' ({ruimte.id}): {aantal}x een {installatiesoort.naam} voor {Woningwaarderingstelselgroep.sanitair.naam}."
+                        f"Ruimte '{ruimte.naam}' ({ruimte.id}): {aantal}x een {installatiesoort.naam} voor {Woningwaarderingstelselgroep.sanitair.naam}"
                     )
                     yield voorzieningen_criterium.met_onderliggend(
                         id=installatiesoort.name,
@@ -575,7 +586,7 @@ def _waardeer_installaties(
                         if correctie < 0:
                             totaal_punten_voorzieningen += correctie
                             logger.info(
-                                f"Ruimte '{ruimte.naam}' ({ruimte.id}) correctie voor {installatiesoort.naam} van {correctie} punten in {Woningwaarderingstelselgroep.sanitair.naam}."
+                                f"Ruimte '{ruimte.naam}' ({ruimte.id}): correctie voor {installatiesoort.naam} van {correctie} punten in {Woningwaarderingstelselgroep.sanitair.naam}"
                             )
                             yield voorzieningen_criterium.met_onderliggend(
                                 id=f"max_punten_{installatiesoort.name}",
@@ -602,7 +613,7 @@ def _waardeer_installaties(
                         if correctie < 0:
                             totaal_punten_voorzieningen += correctie
                             logger.info(
-                                f"Ruimte '{ruimte.naam}' ({ruimte.id}) correctie voor {installatiesoort.naam} van {correctie} punten want er zijn meer dan 2x zoveel stopcontacten ({aantal}) als wastafels ({totaal_aantal_wastafels})."
+                                f"Ruimte '{ruimte.naam}' ({ruimte.id}): correctie voor {installatiesoort.naam} van {correctie} punten want er zijn meer dan 2x zoveel stopcontacten ({aantal}) als wastafels ({totaal_aantal_wastafels})"
                             )
                             yield voorzieningen_criterium.met_onderliggend(
                                 id=f"max_{Installatiesoort.stopcontact_bij_wastafel.name}",
@@ -619,7 +630,7 @@ def _waardeer_installaties(
                     )
                     if maximering < 0:
                         logger.info(
-                            f"Ruimte '{ruimte.naam}' ({ruimte.id}): Maximering van {maximering} punten want maximaal evenveel punten voor bad en douche ({totaal_punten_bad_en_douche}) als voor voorzieningen ({totaal_punten_voorzieningen})."
+                            f"Ruimte '{ruimte.naam}' ({ruimte.id}): maximering van {maximering} punten want maximaal evenveel punten voor bad en douche ({totaal_punten_bad_en_douche}) als voor voorzieningen ({totaal_punten_voorzieningen})"
                         )
                         yield voorzieningen_criterium.met_onderliggend(
                             id="maximering_punten_voorzieningen",

@@ -69,14 +69,9 @@ class PrijsopslagMonumentenEnNieuwbouw(Stelselgroep):
 
         woningwaardering_groep.opslagpercentage = opslagpercentage
 
-        if opslagpercentage > 0:
-            logger.info(
-                f"Eenheid ({eenheid.id}) krijgt een opslagpercentage van {opslagpercentage}% voor {self.stelselgroep.naam}."
-            )
-        else:
-            logger.info(
-                f"Eenheid ({eenheid.id}) krijgt geen opslagpercentage voor {self.stelselgroep.naam}."
-            )
+        logger.info(
+            f"Eenheid ({eenheid.id}) krijgt in totaal {woningwaardering_groep.punten} punten en een opslagpercentage van {opslagpercentage:.0%} voor {self.stelselgroep.naam}"
+        )
 
         return woningwaardering_groep
 
@@ -138,8 +133,8 @@ class PrijsopslagMonumentenEnNieuwbouw(Stelselgroep):
             and eenheid.in_exploitatiedatum > self.peildatum - relativedelta(years=20)
         ):
             if not woningwaardering_resultaat or not woningwaardering_resultaat.groepen:
-                logger.warning(
-                    "Geen woningwaardering resultaat gevonden: Woningwaarderingresultaat wordt aangemaakt"
+                logger.debug(
+                    f"Eenheid ({eenheid.id}): geen woningwaarderingresultaat gevonden; het woningwaarderingresultaat wordt aangemaakt"
                 )
                 # Inline: ZelfstandigeWoonruimten importeert deze stelselgroep (circulaire import).
                 from woningwaardering.stelsels.zelfstandige_woonruimten.zelfstandige_woonruimten import (  # noqa: PLC0415
@@ -161,7 +156,7 @@ class PrijsopslagMonumentenEnNieuwbouw(Stelselgroep):
 
             if puntentotaal is not None and 144 <= puntentotaal <= 186:
                 logger.info(
-                    f"Eenheid ({eenheid.id}) is nieuwbouw en krijgt 10% opslag op de maximale huurprijs voor {self.stelselgroep}."
+                    f"Eenheid ({eenheid.id}) is nieuwbouw en krijgt 10% opslag op de maximale huurprijs voor {self.stelselgroep.naam}"
                 )
 
                 waardering = waarderingsgroep_builder.met_onderliggend(
@@ -173,8 +168,8 @@ class PrijsopslagMonumentenEnNieuwbouw(Stelselgroep):
 
             else:
                 logger.debug(
-                    f"Eenheid ({eenheid.id}) is nieuwbouw, maar valt buiten het puntenbereik om in aanmerking te komen voor een opslagpercentage voor {self.stelselgroep.naam}."
+                    f"Eenheid ({eenheid.id}) is nieuwbouw, maar valt buiten het puntenbereik om in aanmerking te komen voor een opslagpercentage voor {self.stelselgroep.naam}"
                 )
         else:
-            logger.debug(f"Eenheid ({eenheid.id}) is geen nieuwbouw.")
+            logger.debug(f"Eenheid ({eenheid.id}) is geen nieuwbouw")
         return None

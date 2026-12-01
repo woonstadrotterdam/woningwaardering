@@ -57,7 +57,7 @@ class Keuken(Stelselgroep):
         )
         if not heeft_keuken_waarderingen:
             warnings.warn(
-                f"Eenheid ({eenheid.id}) kan niet gewaardeerd worden voor stelselgroep {Woningwaarderingstelselgroep.keuken.naam} omdat er geen keuken is gevonden.",
+                f"Eenheid ({eenheid.id}) kan niet gewaardeerd worden voor stelselgroep {Woningwaarderingstelselgroep.keuken.naam} omdat er geen keuken is gevonden",
                 UserWarning,
             )
 

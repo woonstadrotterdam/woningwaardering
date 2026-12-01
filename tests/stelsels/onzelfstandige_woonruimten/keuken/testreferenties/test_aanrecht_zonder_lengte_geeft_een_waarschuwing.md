@@ -15,7 +15,7 @@ KEUKEN
 
 ## Waarschuwingen
 
-- UserWarning: Aanrecht aanrecht_2 heeft geen lengte en kan daardoor niet gewaardeerd worden.
+- UserWarning: Ruimte 'Keuken' (keuken): Aanrecht aanrecht_2 heeft geen lengte en kan daardoor niet gewaardeerd worden
 
 ## Input
 
