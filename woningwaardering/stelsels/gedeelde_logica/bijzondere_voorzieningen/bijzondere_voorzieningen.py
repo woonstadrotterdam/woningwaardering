@@ -39,6 +39,7 @@ def waardeer_bijzondere_voorzieningen(
     woningwaardering_resultaat: (
         WoningwaarderingResultatenWoningwaarderingResultaat | None
     ) = None,
+    log: bool = True,
 ) -> None:
     """Genereert de woningwaarderingen voor bijzondere voorzieningen.
 
@@ -50,6 +51,8 @@ def waardeer_bijzondere_voorzieningen(
         uitgesloten_zorgwoning_grondslag_criterium_ids (list[str] | None): De criterium-id's die niet meetellen in de zorgwoninggrondslag.
         waarderingsgroep_builder (WaarderingsgroepBuilder | WaarderingBuilder): waarderingsgroep of bestaande waardering in de hiërarchie.
         woningwaardering_resultaat (WoningwaarderingResultatenWoningwaarderingResultaat | None): Het woningwaardering resultaat.
+        log (bool): False voor een hulpberekening: dan geeft de functie geen logregels,
+            omdat de stelselgroep Bijzondere voorzieningen ze zelf geeft.
     """
     _opslag_zorgwoning(
         peildatum,
@@ -59,9 +62,12 @@ def waardeer_bijzondere_voorzieningen(
         uitgesloten_zorgwoning_grondslag_criterium_ids,
         waarderingsgroep_builder,
         woningwaardering_resultaat,
+        log=log,
     )
-    _aanbelfunctie_met_video_en_audioverbinding(eenheid, waarderingsgroep_builder)
-    _laadpalen(eenheid, waarderingsgroep_builder)
+    _aanbelfunctie_met_video_en_audioverbinding(
+        eenheid, waarderingsgroep_builder, log=log
+    )
+    _laadpalen(eenheid, waarderingsgroep_builder, log=log)
 
 
 def _opslag_zorgwoning(
@@ -74,6 +80,8 @@ def _opslag_zorgwoning(
     woningwaardering_resultaat: (
         WoningwaarderingResultatenWoningwaarderingResultaat | None
     ) = None,
+    *,
+    log: bool = True,
 ) -> WaarderingBuilder | None:
     """Als sprake is van een zorgwoning, dan volgt er een opslag van 35% op het puntentotaal van
     de rubrieken 1 tot en met 11 (of 1 tot en met 10 voor onzelfstandige woonruimten) van het
@@ -87,6 +95,7 @@ def _opslag_zorgwoning(
         uitgesloten_zorgwoning_grondslag_criterium_ids (list[str] | None): De criterium-id's die niet meetellen in de zorgwoninggrondslag.
         waarderingsgroep_builder (WaarderingsgroepBuilder | WaarderingBuilder): waarderingsgroep of bestaande waardering in de hiërarchie.
         woningwaardering_resultaat (WoningwaarderingResultatenWoningwaarderingResultaat | None): Het bestaande waarderingsresultaat, indien aanwezig.
+        log (bool): False voor een hulpberekening zonder logregels.
 
     Returns:
         WaarderingBuilder | None: De woningwaardering met 35% opslag als het een zorgwoning betreft, anders None.
@@ -97,15 +106,17 @@ def _opslag_zorgwoning(
     if eenheid.doelgroep is None or (
         eenheid.doelgroep and eenheid.doelgroep != Doelgroep.zorg
     ):
-        logger.debug(
-            f"Eenheid ({eenheid.id}): is geen zorgwoning en krijgt dus geen zorgwoningopslag"
-        )
+        if log:
+            logger.debug(
+                f"Eenheid ({eenheid.id}): is geen zorgwoning en krijgt dus geen zorgwoningopslag"
+            )
         return None
 
     if not woningwaardering_resultaat or not woningwaardering_resultaat.groepen:
-        logger.debug(
-            f"Eenheid ({eenheid.id}): geen woningwaarderingresultaat gevonden; het woningwaarderingresultaat wordt aangemaakt"
-        )
+        if log:
+            logger.debug(
+                f"Eenheid ({eenheid.id}): geen woningwaarderingresultaat gevonden; het woningwaarderingresultaat wordt aangemaakt"
+            )
         if stelsel == Woningwaarderingstelsel.zelfstandige_woonruimten:
             # Inline: ZelfstandigeWoonruimten importeert deze stelselgroep (circulaire import).
             from woningwaardering.stelsels.zelfstandige_woonruimten.zelfstandige_woonruimten import (  # noqa: PLC0415
@@ -174,15 +185,17 @@ def _opslag_zorgwoning(
     grondslag_label = (
         "1 tot en met 11.1" if uitgesloten_criterium_ids else "1 tot en met 11"
     )
-    logger.debug(
-        f"Eenheid ({eenheid.id}): het puntentotaal van de rubrieken {grondslag_label} van het woningwaarderingsstelsel is {puntentotaal}"
-    )
+    if log:
+        logger.debug(
+            f"Eenheid ({eenheid.id}): het puntentotaal van de rubrieken {grondslag_label} van het woningwaarderingsstelsel is {puntentotaal}"
+        )
 
     verhoging = utils.rond_af_op_kwart(puntentotaal * Decimal("0.35"))
 
-    logger.info(
-        f"Eenheid ({eenheid.id}): is een zorgwoning: {verhoging} punten voor {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
-    )
+    if log:
+        logger.info(
+            f"Eenheid ({eenheid.id}): is een zorgwoning: {verhoging} punten voor {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
+        )
 
     return waarderingsgroep_builder.met_onderliggend(
         id="zorgwoning_puntenverhoging",
@@ -194,6 +207,8 @@ def _opslag_zorgwoning(
 def _aanbelfunctie_met_video_en_audioverbinding(
     eenheid: EenhedenEenheid,
     waarderingsgroep_builder: WaarderingsgroepBuilder | WaarderingBuilder,
+    *,
+    log: bool = True,
 ) -> WaarderingBuilder | None:
     """Een aanbelfunctie met video- en audioverbinding waarbij de voordeur
     automatisch kan worden geopend vanuit de woning wordt gewaardeerd
@@ -202,6 +217,7 @@ def _aanbelfunctie_met_video_en_audioverbinding(
     Args:
         eenheid (EenhedenEenheid): De eenheid waarvoor de opslag berekend wordt.
         waarderingsgroep_builder (WaarderingsgroepBuilder | WaarderingBuilder): waarderingsgroep of bestaande waardering in de hiërarchie.
+        log (bool): False voor een hulpberekening zonder logregels.
 
     Returns:
         WaarderingBuilder | None: De woningwaardering met 0,25 punt
@@ -212,14 +228,16 @@ def _aanbelfunctie_met_video_en_audioverbinding(
         for ruimte in (eenheid.ruimten or [])
         for installatie in (ruimte.installaties or [])
     ):
-        logger.debug(
-            f"Eenheid ({eenheid.id}): heeft geen aanbelfunctie met video en audioverbinding"
-        )
+        if log:
+            logger.debug(
+                f"Eenheid ({eenheid.id}): heeft geen aanbelfunctie met video en audioverbinding"
+            )
         return None
 
-    logger.info(
-        f"Eenheid ({eenheid.id}): heeft een aanbelfunctie met video en audioverbinding: 0.25 punt voor {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
-    )
+    if log:
+        logger.info(
+            f"Eenheid ({eenheid.id}): heeft een aanbelfunctie met video en audioverbinding: 0.25 punt voor {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
+        )
 
     return waarderingsgroep_builder.met_onderliggend(
         id="aanbelfunctie_met_video_en_audioverbinding",
@@ -231,6 +249,8 @@ def _aanbelfunctie_met_video_en_audioverbinding(
 def _laadpalen(
     eenheid: EenhedenEenheid,
     waarderingsgroep_builder: WaarderingsgroepBuilder | WaarderingBuilder,
+    *,
+    log: bool = True,
 ) -> None:
     """Een laadpaal voor elektrisch rijden die exclusief bestemd is voor gebruik
     door de bewoners wordt gewaardeerd met 2 punten.
@@ -244,15 +264,17 @@ def _laadpalen(
     Args:
         eenheid (EenhedenEenheid): De eenheid waarvoor de waardering berekend wordt.
         waarderingsgroep_builder (WaarderingsgroepBuilder | WaarderingBuilder): waarderingsgroep of bestaande waardering in de hiërarchie.
+        log (bool): False voor een hulpberekening zonder logregels.
     """
     for ruimte in eenheid.ruimten or []:
         laadpalen = aantal_laadpalen(ruimte)
         if laadpalen == 0:
             continue
         if krijgt_punten_in_gemeenschappelijke_parkeerruimten(ruimte):
-            logger.debug(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}): wordt gewaardeerd in {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}: de laadpaal telt daar mee en niet in {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
-            )
+            if log:
+                logger.debug(
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): wordt gewaardeerd in {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam}: de laadpaal telt daar mee en niet in {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
+                )
             continue
 
         waardering = waarderingsgroep_builder.gedeeld_met(
@@ -270,6 +292,7 @@ def _laadpalen(
         waardering.punten = (
             PUNTEN_PER_LAADPAAL * Decimal(int(waardering.aantal)) / utils.deler(ruimte)
         )
-        logger.info(
-            f"Eenheid ({eenheid.id}): heeft {waardering.aantal} {'laadpaal' if waardering.aantal == 1 else 'laadpalen'}: {waardering.punten} punten voor {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
-        )
+        if log:
+            logger.info(
+                f"Eenheid ({eenheid.id}): heeft {waardering.aantal} {'laadpaal' if waardering.aantal == 1 else 'laadpalen'}: {waardering.punten} punten voor {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam}"
+            )

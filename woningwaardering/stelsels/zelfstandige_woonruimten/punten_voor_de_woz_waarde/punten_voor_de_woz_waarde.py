@@ -289,8 +289,17 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
         woz_punten = woz_punten_onafgerond
 
-        minimum_woz_punten = self._bereken_minimum_punten_nieuwbouw(
+        # Het nieuwbouwminimum en de cap rekenen allebei met rubriek 12. Bereken haar
+        # één keer, zodat de hulpberekening de eenheid niet twee keer doorloopt.
+        punten_rubriek_12 = self._punten_rubriek_12(
             eenheid, woningwaardering_resultaat, woz_punten
+        )
+        logger.debug(
+            f"Eenheid ({eenheid.id}): {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam} telt mee met {punten_rubriek_12} punten voor het nieuwbouwminimum en de cap op de WOZ"
+        )
+
+        minimum_woz_punten = self._bereken_minimum_punten_nieuwbouw(
+            eenheid, woningwaardering_resultaat, woz_punten, punten_rubriek_12
         )
 
         # §2.11.5 [ZEL]: nieuwbouwminimum; na toepassing geen cap (§2.11.7, 26,6%).
@@ -312,9 +321,10 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         # inbegrip van de bij zorgwoningen geldende toeslag"); zie de implementatie-
         # toelichting, 2.11.7. Rubriek 12 wordt pas na deze stelselgroep gewaardeerd,
         # dus berekenen we haar hier, met de verhoging over 1 t/m 11.1 (vóór de cap).
-        overige_punten = self._punten_rubrieken_1_tot_en_met_10(
-            woningwaardering_resultaat
-        ) + self._punten_rubriek_12(eenheid, woningwaardering_resultaat, woz_punten)
+        overige_punten = (
+            self._punten_rubrieken_1_tot_en_met_10(woningwaardering_resultaat)
+            + punten_rubriek_12
+        )
 
         woz_punten_rubriek = utils.rond_af_op_kwart(woz_punten)
         totaal_kwartpunten_zonder_cap = overige_punten + woz_punten_rubriek
@@ -543,6 +553,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         eenheid: EenhedenEenheid,
         woningwaardering_resultaat: WoningwaarderingResultatenWoningwaarderingResultaat,
         woz_punten_onafgerond: Decimal,
+        punten_rubriek_12: Decimal | None = None,
     ) -> Decimal:
         """
         Berekent de minimum punten voor steselgroep WOZ-waarde bij nieuwbouw of hoogniveau renovatie.
@@ -551,6 +562,8 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             eenheid (EenhedenEenheid): De eenheid.
             woningwaardering_resultaat (WoningwaarderingResultatenWoningwaarderingResultaat): woningwaardering resultaten.
             woz_punten_onafgerond (Decimal): Som van onafgeronde onderdelen I en II (rubriek 11.1).
+            punten_rubriek_12 (Decimal | None): De punten van rubriek 12, als de aanroeper
+                die al heeft berekend. Bij None berekent de functie ze zelf.
 
         Returns:
             Decimal: De minimum punten voor stelselgroep WOZ-waarde.
@@ -577,9 +590,10 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             punten_rubrieken_1_tot_en_met_10 = self._punten_rubrieken_1_tot_en_met_10(
                 woningwaardering_resultaat
             )
-            punten_rubriek_12 = self._punten_rubriek_12(
-                eenheid, woningwaardering_resultaat, woz_punten_onafgerond
-            )
+            if punten_rubriek_12 is None:
+                punten_rubriek_12 = self._punten_rubriek_12(
+                    eenheid, woningwaardering_resultaat, woz_punten_onafgerond
+                )
             punten_critische_stelselgroepen = (
                 punten_rubrieken_1_tot_en_met_10 + punten_rubriek_12
             )
@@ -684,6 +698,8 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             stelsel=self.stelsel,
             waarderingsgroep_builder=builder,
             woningwaardering_resultaat=resultaat_tot_en_met_11_1,
+            # De stelselgroep Bijzondere voorzieningen logt rubriek 12 zelf.
+            log=False,
         )
         return Decimal(str(builder.build().punten or 0))
 
