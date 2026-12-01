@@ -44,7 +44,8 @@ Tijdens een waardering geeft `Stelsel` per stelselgroep één melding met alle r
 
 Gedeelde code geeft een melding niet meer dan één keer per eenheid.
 Roept een tweede stelselgroep dezelfde berekening aan? Gebruik dan het resultaat opnieuw, en bereken het niet nog een keer.
-Een test bewaakt dit.
+Berekent een stelselgroep een andere stelselgroep vooraf, zoals de WOZ met rubriek 12? Zet de logregels van die hulpberekening dan uit.
+De test `test_woningwaardering_geeft_elke_logregel_een_keer_per_eenheid` in `tests/test_woningwaardering.py` bewaakt dit voor alle testmodellen.
 
 ## Warnings
 

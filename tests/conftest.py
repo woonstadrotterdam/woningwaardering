@@ -1,8 +1,9 @@
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from warnings import WarningMessage
 
 import pytest
 import requests
+from loguru import logger
 
 from tests.peildatum import REFERENTIE_PEILDATUM
 from tests.testreferenties import (
@@ -109,6 +110,19 @@ def vergelijk_met_testreferentie(
         )
 
     return _vergelijk
+
+
+@pytest.fixture()
+def logregels() -> Iterator[list[str]]:
+    """Vangt de logregels van de package op, vanaf level DEBUG."""
+    regels: list[str] = []
+    logger.enable("woningwaardering")
+    sink_id = logger.add(
+        lambda bericht: regels.append(bericht.record["message"]), level="DEBUG"
+    )
+    yield regels
+    logger.remove(sink_id)
+    logger.disable("woningwaardering")
 
 
 @pytest.fixture()
