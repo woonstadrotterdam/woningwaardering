@@ -916,9 +916,6 @@ def voeg_oppervlakte_kasten_toe_aan_ruimte(ruimte: EenhedenRuimte) -> str:
             f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen {ontbrekend}",
             UserWarning,
         )
-        logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}): de oppervlakte van de verbonden kasten telt niet mee"
-        )
         return criterium_naam
 
     # Van vaste kasten wordt de netto oppervlakte bepaald

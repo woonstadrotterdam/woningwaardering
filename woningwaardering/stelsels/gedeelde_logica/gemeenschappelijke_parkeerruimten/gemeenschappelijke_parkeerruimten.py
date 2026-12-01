@@ -115,9 +115,6 @@ def waardeer_gemeenschappelijke_parkeerruimte(
         warnings.warn(
             f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen 'gedeeld_met_aantal_adressen'. De waardering gaat uit van 1 (niet gedeeld). Zet 'gedeeld_met_aantal_adressen' >= 2 wanneer de ruimte gedeeld is"
         )
-        logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) wordt gewaardeerd als niet gedeeld (1 adres)"
-        )
 
     if not voldoet_aan_oppervlakte_eis(ruimte):
         # 2.10.3 Een parkeerplek heeft een oppervlakte van minimaal 12 m².
@@ -126,6 +123,11 @@ def waardeer_gemeenschappelijke_parkeerruimte(
             f"Ruimte '{ruimte.naam}' ({ruimte.id}) voldoet niet aan de eis van {MINIMALE_OPPERVLAKTE_PARKEERVAK}m² voor een parkeervak"
         )
         return
+
+    if ruimte.gedeeld_met_aantal_adressen is None:
+        logger.info(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) krijgt de punten voor {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam} voor 1 adres"
+        )
 
     type_parkeerruimte = parkeertype(ruimte)
     if type_parkeerruimte is None:  # pragma: no cover - afgevangen door de guards

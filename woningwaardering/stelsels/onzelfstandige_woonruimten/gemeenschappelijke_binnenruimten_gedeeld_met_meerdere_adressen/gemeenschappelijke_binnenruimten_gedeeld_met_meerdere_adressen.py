@@ -228,9 +228,6 @@ class GemeenschappelijkeBinnenruimtenGedeeldMetMeerdereAdressen(Stelselgroep):
                     warnings.warn(
                         f"Ruimte '{ruimte.naam}' ({ruimte.id}): geen soort gevonden"
                     )
-                    logger.info(
-                        f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {self.stelselgroep.naam}"
-                    )
                     continue
 
                 if ruimtesoort == Ruimtesoort.vertrek:
@@ -324,7 +321,7 @@ class GemeenschappelijkeBinnenruimtenGedeeldMetMeerdereAdressen(Stelselgroep):
                     f"Ruimte '{ruimte.naam}' ({ruimte.id}): geen soort gevonden"
                 )
                 logger.info(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {self.stelselgroep.naam}"
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor Sanitair in {self.stelselgroep.naam}"
                 )
                 continue
             if ruimte.detail_soort is None:
