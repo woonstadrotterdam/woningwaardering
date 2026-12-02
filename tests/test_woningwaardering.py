@@ -1,3 +1,4 @@
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -51,3 +52,24 @@ def test_eenheid_met_een_ongeldig_woningwaarderingstelsel_geeft_een_fout(peildat
 
     with pytest.raises(ValueError, match="ongeldig woningwaarderingsstelsel-attribuut"):
         Woningwaardering(peildatum=peildatum).waardeer(eenheid)
+
+
+def test_zonder_peildatum_gebruikt_woningwaardering_de_datum_van_het_aanmaken(
+    monkeypatch,
+):
+    """Zonder peildatum krijgt elke Woningwaardering de datum van het aanmaken, niet de datum van het importeren."""
+    vandaag = date(2026, 6, 30)
+
+    class Klok(date):
+        @classmethod
+        def today(cls):
+            return vandaag
+
+    monkeypatch.setattr("woningwaardering._woningwaardering.date", Klok)
+
+    eerste = Woningwaardering()
+    vandaag = date(2026, 7, 1)
+    tweede = Woningwaardering()
+
+    assert eerste.peildatum == date(2026, 6, 30)
+    assert tweede.peildatum == date(2026, 7, 1)

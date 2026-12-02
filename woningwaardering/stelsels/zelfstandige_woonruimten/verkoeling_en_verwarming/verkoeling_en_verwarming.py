@@ -24,7 +24,7 @@ from woningwaardering.vera.referentiedata import (
 class VerkoelingEnVerwarming(Stelselgroep):
     def __init__(
         self,
-        peildatum: date = date.today(),
+        peildatum: date | None = None,
     ) -> None:
         self.stelsel = Woningwaarderingstelsel.zelfstandige_woonruimten
         self.stelselgroep = Woningwaarderingstelselgroep.verkoeling_en_verwarming

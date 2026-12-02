@@ -27,7 +27,7 @@ from woningwaardering.vera.referentiedata import (
 class Aftrekpunten(Stelselgroep):
     def __init__(
         self,
-        peildatum: date = date.today(),
+        peildatum: date | None = None,
     ) -> None:
         self.stelsel = Woningwaarderingstelsel.onzelfstandige_woonruimten
         self.stelselgroep = Woningwaarderingstelselgroep.aftrekpunten
