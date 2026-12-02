@@ -30,8 +30,7 @@ class Stelsel:
 
     Parameters:
         stelsel (WoningwaarderingstelselReferentiedata): Het stelsel dat wordt berekend.
-        peildatum (date, optional): De peildatum voor de waardering.
-            Standaard is de huidige datum.
+        peildatum (date | None, optional): De peildatum voor de waardering. Standaard de datum van vandaag, bepaald bij het aanmaken van het object.
         stelselgroepen (list[type[Stelselgroep]] | None, optional): De stelselgroepen die worden berekend.
     """
 
@@ -47,14 +46,14 @@ class Stelsel:
     def __init__(
         self,
         stelsel: WoningwaarderingstelselReferentiedata,
-        peildatum: date = date.today(),
+        peildatum: date | None = None,
         stelselgroepen: list[type[Stelselgroep]] | None = None,
     ) -> None:
         self.stelsel = stelsel
         logger.info(f"Stelsel {stelsel.naam} wordt gebruikt.")
-        self.peildatum = peildatum
+        self.peildatum = peildatum if peildatum is not None else date.today()
         self.stelselgroepen = [
-            stelselgroep(peildatum) for stelselgroep in stelselgroepen or []
+            stelselgroep(self.peildatum) for stelselgroep in stelselgroepen or []
         ]
         self.df_maximale_huur = pd.read_csv(
             str(
