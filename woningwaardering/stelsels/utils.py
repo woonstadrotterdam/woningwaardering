@@ -972,10 +972,12 @@ def get_woonplaats(adres: EenhedenEenheidadres) -> EenhedenWoonplaats | None:
 
     logger.info("Woonplaats wordt opgehaald via de PDOK Locatieserver")
 
-    if not adres.huisnummer.isnumeric():
+    # isdecimal en niet isnumeric: alleen dan kan int() het huisnummer lezen.
+    if not adres.huisnummer.isdecimal():
         warnings.warn(
             f'Huisnummer "{adres.huisnummer}" moet numeriek zijn. Maak gebruik van de attributen huisnummer, huisnummerToevoeging en huisletter voor de nummeraanduiding.'
         )
+        return None
 
     postcode = adres.postcode.replace(" ", "")
     huisnummer = int(adres.huisnummer)
