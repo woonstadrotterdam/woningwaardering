@@ -179,6 +179,20 @@ def test_get_woonplaats_geen_waarschuwing_bij_overeenkomende_naam():
     assert woonplaats == EenhedenWoonplaats(code="3295", naam="Utrecht")
 
 
+def test_get_woonplaats_geeft_geen_woonplaats_bij_niet_numeriek_huisnummer():
+    # In de BAG is een huisnummer alleen een getal; de letter hoort in huisletter.
+    adres = EenhedenEenheidadres(postcode="3511AD", huisnummer="100a")
+
+    with patch(REQUESTS_GET) as mock_get:
+        with warnings.catch_warnings():
+            warnings.simplefilter("default", UserWarning)
+            with pytest.warns(UserWarning, match="moet numeriek zijn"):
+                woonplaats = get_woonplaats(adres)
+
+    assert woonplaats is None
+    mock_get.assert_not_called()
+
+
 def test_get_woonplaats_waarschuwt_bij_netwerkfout():
     adres = EenhedenEenheidadres(postcode="3511AD", huisnummer="100")
     mock_response = MagicMock()
