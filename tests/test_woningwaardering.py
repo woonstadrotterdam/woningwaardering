@@ -1,5 +1,6 @@
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -55,20 +56,14 @@ def test_eenheid_met_een_ongeldig_woningwaarderingstelsel_geeft_een_fout(peildat
 
 
 def test_zonder_peildatum_gebruikt_woningwaardering_de_datum_van_het_aanmaken(
-    monkeypatch,
+    time_machine,
 ):
     """Zonder peildatum krijgt elke Woningwaardering de datum van het aanmaken, niet de datum van het importeren."""
-    vandaag = date(2026, 6, 30)
+    amsterdam = ZoneInfo("Europe/Amsterdam")
 
-    class Klok(date):
-        @classmethod
-        def today(cls):
-            return vandaag
-
-    monkeypatch.setattr("woningwaardering._woningwaardering.date", Klok)
-
+    time_machine.move_to(datetime(2026, 6, 30, 12, tzinfo=amsterdam), tick=False)
     eerste = Woningwaardering()
-    vandaag = date(2026, 7, 1)
+    time_machine.move_to(datetime(2026, 7, 1, 12, tzinfo=amsterdam), tick=False)
     tweede = Woningwaardering()
 
     assert eerste.peildatum == date(2026, 6, 30)
