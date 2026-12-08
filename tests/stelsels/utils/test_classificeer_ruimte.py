@@ -145,9 +145,11 @@ def test_classificeer_ruimte_zolder_als_vertrek_aangeleverd_wordt_overige_ruimte
 
     De VERA-definitie van `zolder` is een ruimte "die qua oppervlakte en stahoogte
     geschikt is om als vertrek te worden gekwalificeerd, maar die niet voldoet aan de
-    afwerkingseisen". Daarmee is niet voldaan aan de eis dat het dak beschoten is, dus
-    een `zolder` kan nooit als vertrek worden gewaardeerd — ook niet met een vaste trap
-    en ruim voldoende oppervlakte. Vanaf 4 m² is dat geen 4 m²-fallback, dus warning.
+    afwerkingseisen". Onze interpretatie: een `zolder` voldoet niet aan de
+    afwerkingseisen van een vertrek en is daarom nooit een vertrek, ook niet met een
+    vaste trap en ruim voldoende oppervlakte. Dat betekent niet dat het dak niet
+    beschoten is: de `zolder` telt mee als overige ruimte. Vanaf 4 m² is dat geen
+    4 m²-fallback, dus warning.
     """
     ruimte = maak_zolder(Ruimtesoort.vertrek, oppervlakte, bouwkundige_elementen)
 
@@ -210,6 +212,83 @@ def test_classificeer_ruimte_zoldervertrek_als_overige_ruimte_wordt_nooit_vertre
     )
 
     assert classificeer(ruimte) == Ruimtesoort.overige_ruimten
+
+
+def _uitkomst_met_soort_warning(ruimte):
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", UserWarning)
+        resultaat = classificeer_ruimte(ruimte)
+
+    soort_warning = any(
+        issubclass(w.category, UserWarning) and "aangeleverd als" in str(w.message)
+        for w in caught
+    )
+    return resultaat, soort_warning
+
+
+@pytest.mark.parametrize(
+    "soort",
+    [
+        pytest.param(Ruimtesoort.vertrek, id="als_vertrek_aangeleverd"),
+        pytest.param(Ruimtesoort.overige_ruimten, id="als_overige_ruimte_aangeleverd"),
+    ],
+)
+@pytest.mark.parametrize(
+    "bouwkundige_elementen",
+    [
+        pytest.param([TRAP], id="trap"),
+        pytest.param([VLIZOTRAP], id="vlizotrap"),
+        pytest.param([TRAP, VLIZOTRAP], id="trap_en_vlizotrap"),
+    ],
+)
+@pytest.mark.parametrize(
+    "oppervlakte",
+    [
+        pytest.param(10, id="10m2"),
+        pytest.param(4, id="precies_4m2"),
+        pytest.param(3.99, id="onder_4m2"),
+        pytest.param(2, id="precies_2m2"),
+        pytest.param(1.99, id="onder_2m2"),
+    ],
+)
+def test_classificeer_ruimte_vliering_met_trap_element_volgt_de_zolder(
+    soort, bouwkundige_elementen, oppervlakte
+):
+    """Een `vliering` met een `trap` of `vlizotrap` classificeert als een `zolder` met dezelfde elementen.
+
+    Onze interpretatie: de VERA-omschrijving sluit een `vliering` uit als vertrek,
+    maar niet als overige ruimte. De `vliering` volgt dan de zolderregels, ook bij
+    de soort-mismatch-warning.
+    """
+    vliering = maak_zolder(
+        soort,
+        oppervlakte,
+        bouwkundige_elementen,
+        detail_soort=Ruimtedetailsoort.vliering,
+    )
+    zolder = maak_zolder(soort, oppervlakte, bouwkundige_elementen)
+
+    assert _uitkomst_met_soort_warning(vliering) == _uitkomst_met_soort_warning(zolder)
+
+
+@pytest.mark.parametrize(
+    "soort",
+    [
+        pytest.param(Ruimtesoort.vertrek, id="als_vertrek_aangeleverd"),
+        pytest.param(Ruimtesoort.overige_ruimten, id="als_overige_ruimte_aangeleverd"),
+    ],
+)
+def test_classificeer_ruimte_vliering_zonder_trap_element_is_none_zonder_warning(soort):
+    """Een `vliering` zonder `trap` en `vlizotrap` telt niet mee, zonder warning.
+
+    VERA omschrijft een `vliering` als een ruimte "zonder vaste trap". Zonder
+    trap-element zegt de input niet of er een trap is die bij de woning hoort.
+    """
+    ruimte = maak_zolder(soort, 10, [], detail_soort=Ruimtedetailsoort.vliering)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        assert classificeer_ruimte(ruimte) is None
 
 
 def test_classificeer_ruimte_garage_gedeeld_als_overige_is_none_zonder_warning():
@@ -282,7 +361,6 @@ def test_classificeer_ruimte_keuken_als_vertrek_waarschuwt_niet():
         Ruimtedetailsoort.kast,
         Ruimtedetailsoort.meterruimte,
         Ruimtedetailsoort.technische_ruimte,
-        Ruimtedetailsoort.vliering,
     ],
 )
 @pytest.mark.parametrize(

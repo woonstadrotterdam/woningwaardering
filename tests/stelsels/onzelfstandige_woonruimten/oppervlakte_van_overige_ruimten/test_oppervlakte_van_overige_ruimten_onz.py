@@ -488,6 +488,38 @@ def test_maximale_aftrek_voor_zolder_wordt_gedeeld_door_aantal_woonruimten(
     vergelijk_met_testreferentie(eenheid, groep)
 
 
+# Vliering
+
+
+def test_vliering_met_vlizotrap_krijgt_5_punten_aftrek(
+    oppervlakte_van_overige_ruimten, vergelijk_met_testreferentie
+):
+    """Een vliering die alleen via een vlizotrap bereikbaar is, krijgt als overige ruimte 5 punten aftrek.
+
+    Bron:
+    - implementatietoelichting onzelfstandige woonruimten, 2.2.2.3
+    - wettekst, Bijlage I onder A, toelichting rubriek 2 (via Bijlage I onder B, toelichting, inleiding)
+    """
+    eenheid = EenhedenEenheid(
+        ruimten=[
+            # Een vlizotrap is geen vaste trap (implementatietoelichting 2.2.2.3).
+            ruimte(
+                Ruimtedetailsoort.vliering,
+                elementen=[element(Bouwkundigelementdetailsoort.vlizotrap)],
+            )
+        ]
+    )
+
+    groep = oppervlakte_van_overige_ruimten.waardeer(eenheid)
+
+    assert punten_per_naam(groep) == {
+        "Subtotaal": 7.5,
+        "Correctie: zolder zonder vaste trap": -5.0,
+    }
+    assert groep.punten == 2.5
+    vergelijk_met_testreferentie(eenheid, groep)
+
+
 # Kasten
 
 
