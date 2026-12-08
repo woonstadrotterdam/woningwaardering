@@ -63,7 +63,7 @@ class Energieprestatie(Stelselgroep):
 
     def __init__(
         self,
-        peildatum: date = date.today(),
+        peildatum: date | None = None,
     ) -> None:
         self.stelsel = Woningwaarderingstelsel.onzelfstandige_woonruimten
         self.stelselgroep = Woningwaarderingstelselgroep.energieprestatie  # verkeerde parent, zie https://github.com/Aedes-datastandaarden/vera-referentiedata/issues/151
