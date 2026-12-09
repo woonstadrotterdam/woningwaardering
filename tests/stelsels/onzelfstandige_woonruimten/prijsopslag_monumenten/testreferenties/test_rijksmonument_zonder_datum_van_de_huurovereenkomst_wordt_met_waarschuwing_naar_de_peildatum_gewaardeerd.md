@@ -18,7 +18,7 @@ PRIJSOPSLAG MONUMENTEN
 
 ## Waarschuwingen
 
-- UserWarning: Eenheid (eenheid): 'datum_afsluiten_huurovereenkomst' is niet gespecificeerd voor dit rijksmonument.
+- UserWarning: Eenheid (eenheid): 'datum_afsluiten_huurovereenkomst' is niet gespecificeerd voor dit rijksmonument
 
 ## Input
 

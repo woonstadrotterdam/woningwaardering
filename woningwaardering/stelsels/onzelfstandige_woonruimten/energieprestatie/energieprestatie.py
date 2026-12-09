@@ -84,6 +84,9 @@ class Energieprestatie(Stelselgroep):
 
         if not eenheid.ruimten:
             warnings.warn(f"Eenheid ({eenheid.id}): geen ruimten gevonden")
+            logger.info(
+                f"Eenheid ({eenheid.id}) krijgt geen punten voor {self.stelselgroep.naam}"
+            )
             return waarderingsgroep_builder.build()
 
         if eenheid.monumenten is None:
@@ -103,7 +106,7 @@ class Energieprestatie(Stelselgroep):
 
         woningwaardering: WaarderingBuilder | None
         if energieprestatievergoeding:
-            logger.info(f"Eenheid ({eenheid.id}): energieprestatievergoeding gevonden.")
+            logger.info(f"Eenheid ({eenheid.id}): energieprestatievergoeding gevonden")
             woningwaardering = waarderingsgroep_builder.met_onderliggend(
                 id="energieprestatievergoeding",
                 naam="Energieprestatievergoeding",
@@ -180,7 +183,7 @@ class Energieprestatie(Stelselgroep):
             warnings.warn(
                 f"Eenheid ({eenheid.id}): energieprestatie mist vereiste gegevens "
                 f"(soort of begindatum) en kan daarom niet "
-                f"worden gewaardeerd onder stelselgroep {self.stelselgroep.naam}.",
+                f"worden gewaardeerd onder stelselgroep {self.stelselgroep.naam}",
                 UserWarning,
             )
             return None
@@ -203,7 +206,7 @@ class Energieprestatie(Stelselgroep):
         ):
             if energieprestatie.waarde is None:
                 warnings.warn(
-                    f"Eenheid ({eenheid.id}): energie-index mist waarde en kan daarom niet worden gewaardeerd onder stelselgroep {self.stelselgroep.naam}.",
+                    f"Eenheid ({eenheid.id}): energie-index mist waarde en kan daarom niet worden gewaardeerd onder stelselgroep {self.stelselgroep.naam}",
                     UserWarning,
                 )
                 return None
@@ -222,7 +225,7 @@ class Energieprestatie(Stelselgroep):
             ]
             if len(filtered_df) != 1:
                 raise ValueError(
-                    f"Eenheid ({eenheid.id}): lookup-table gefaald voor energie-index {energie_index} voor {self.stelselgroep.naam}."
+                    f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor energie-index {energie_index} voor {self.stelselgroep.naam}"
                 )
 
             waarderings_label_index = filtered_df["Label"].values[0]
@@ -241,7 +244,7 @@ class Energieprestatie(Stelselgroep):
         else:
             if label is None:
                 warnings.warn(
-                    f"Eenheid ({eenheid.id}): energieprestatie mist label en kan daarom niet worden gewaardeerd onder stelselgroep {self.stelselgroep.naam}.",
+                    f"Eenheid ({eenheid.id}): energieprestatie mist label en kan daarom niet worden gewaardeerd onder stelselgroep {self.stelselgroep.naam}",
                     UserWarning,
                 )
                 return None
@@ -254,7 +257,7 @@ class Energieprestatie(Stelselgroep):
         filtered_df = df[(df["Label"] == waarderings_label)]
         if len(filtered_df) != 1:
             raise ValueError(
-                f"Eenheid ({eenheid.id}): lookup-table gefaald voor label {waarderings_label} voor {self.stelselgroep.naam}."
+                f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor label {waarderings_label} voor {self.stelselgroep.naam}"
             )
 
         punten_per_m2 = filtered_df["PuntenPerM2"].values[0]
@@ -265,7 +268,7 @@ class Energieprestatie(Stelselgroep):
         )
 
         logger.info(
-            f"Eenheid ({eenheid.id}): krijgt {woningwaardering.punten} punten op basis van label {label} voor {self.stelselgroep.naam}."
+            f"Eenheid ({eenheid.id}) krijgt {woningwaardering.punten} punten op basis van label {label} voor {self.stelselgroep.naam}"
         )
 
         return woningwaardering
@@ -299,7 +302,7 @@ class Energieprestatie(Stelselgroep):
         ]
         if len(filtered_df) != 1:
             raise ValueError(
-                f"Eenheid ({eenheid.id}): lookup-table gefaald voor bouwjaar {eenheid.bouwjaar} voor {self.stelselgroep.naam}."
+                f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor bouwjaar {eenheid.bouwjaar} voor {self.stelselgroep.naam}"
             )
 
         punten_per_m2 = filtered_df["PuntenPerM2"].values[0]
@@ -315,7 +318,7 @@ class Energieprestatie(Stelselgroep):
         )
 
         logger.info(
-            f"Eenheid ({eenheid.id}): krijgt {woningwaardering.punten} punten op basis van bouwjaar {eenheid.bouwjaar} voor {self.stelselgroep.naam}."
+            f"Eenheid ({eenheid.id}) krijgt {woningwaardering.punten} punten op basis van bouwjaar {eenheid.bouwjaar} voor {self.stelselgroep.naam}"
         )
 
         return woningwaardering
@@ -334,9 +337,10 @@ class Energieprestatie(Stelselgroep):
 
         for ruimte in eenheid.ruimten or []:
             if ruimte.oppervlakte is None:
-                warnings.warn(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen oppervlakte.",
-                    UserWarning,
+                utils.meld_ontbrekend_veld(
+                    ruimte,
+                    "oppervlakte",
+                    f"telt niet mee voor de oppervlakte van de vertrekken in {self.stelselgroep.naam}",
                 )
                 continue
 

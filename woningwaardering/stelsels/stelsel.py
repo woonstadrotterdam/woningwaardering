@@ -11,8 +11,11 @@ from woningwaardering.stelsels.stelselgroep import (
 from woningwaardering.stelsels.utils import (
     controleer_peildatum,
     normaliseer_ruimte_namen,
+    onthoud_classificaties,
+    onthoud_ontbrekende_velden,
     rond_af,
     rond_af_op_kwart,
+    verzamel_niet_meetellende_ruimten,
     waarschuw_dubbele_ids,
 )
 from woningwaardering.vera.bvg.generated import (
@@ -50,7 +53,7 @@ class Stelsel:
         stelselgroepen: list[type[Stelselgroep]] | None = None,
     ) -> None:
         self.stelsel = stelsel
-        logger.info(f"Stelsel {stelsel.naam} wordt gebruikt.")
+        logger.info(f"Stelsel {stelsel.naam} wordt gebruikt")
         self.peildatum = peildatum if peildatum is not None else date.today()
         self.stelselgroepen = [
             stelselgroep(self.peildatum) for stelselgroep in stelselgroepen or []
@@ -82,6 +85,15 @@ class Stelsel:
         normaliseer_ruimte_namen(eenheid)
         waarschuw_dubbele_ids(eenheid)
 
+        with onthoud_classificaties(), onthoud_ontbrekende_velden():
+            return self._waardeer(eenheid, negeer_stelselgroep=negeer_stelselgroep)
+
+    def _waardeer(
+        self,
+        eenheid: EenhedenEenheid,
+        *,
+        negeer_stelselgroep: WoningwaarderingstelselgroepReferentiedata | None,
+    ) -> WoningwaarderingResultatenWoningwaarderingResultaat:
         resultaat = WoningwaarderingResultatenWoningwaarderingResultaat()
         resultaat.stelsel = self.stelsel
 
@@ -94,7 +106,8 @@ class Stelsel:
             ):
                 continue
 
-            resultaat.groepen.append(stelselgroep.waardeer(eenheid, resultaat))
+            with verzamel_niet_meetellende_ruimten(eenheid):
+                resultaat.groepen.append(stelselgroep.waardeer(eenheid, resultaat))
 
         resultaat.punten = float(Stelsel.bereken_puntentotaal(resultaat))
 

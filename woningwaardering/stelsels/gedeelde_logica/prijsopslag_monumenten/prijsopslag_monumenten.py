@@ -42,11 +42,11 @@ def opslag_rijksmonument(
         datum_afsluiten_huurovereenkomst = eenheid.datum_afsluiten_huurovereenkomst
         if datum_afsluiten_huurovereenkomst is None:
             warnings.warn(
-                f"Eenheid ({eenheid.id}): 'datum_afsluiten_huurovereenkomst' is niet gespecificeerd voor dit rijksmonument.",
+                f"Eenheid ({eenheid.id}): 'datum_afsluiten_huurovereenkomst' is niet gespecificeerd voor dit rijksmonument",
                 UserWarning,
             )
-            logger.warning(
-                f"Eenheid ({eenheid.id}): Voor de waardering van dit rijksmonument wordt de peildatum {peildatum} gebruikt in plaats van de datum van de afsluiting van de huurovereenkomst."
+            logger.info(
+                f"Eenheid ({eenheid.id}): de berekening gebruikt de peildatum {peildatum} als datum van afsluiten van de huurovereenkomst voor dit rijksmonument"
             )
             datum_afsluiten_huurovereenkomst = peildatum
 
@@ -57,7 +57,7 @@ def opslag_rijksmonument(
 
         if datum_afsluiten_huurovereenkomst >= date(2024, 7, 1):
             logger.info(
-                f"Eenheid ({eenheid.id}) is een rijksmonument en krijgt 35% opslag op de maximale huurprijs."
+                f"Eenheid ({eenheid.id}) is een rijksmonument en krijgt 35% opslag op de maximale huurprijs"
             )
             woningwaardering.opslagpercentage = 0.35
         elif (
@@ -67,19 +67,19 @@ def opslag_rijksmonument(
         ):
             # 50 punten voor zelfstandige woonruimten
             logger.info(
-                f"Eenheid ({eenheid.id}) is een rijksmonument en krijgt 50 punten voor {Woningwaarderingstelselgroep.prijsopslag_monumenten_en_nieuwbouw.naam}."
+                f"Eenheid ({eenheid.id}) is een rijksmonument en krijgt 50 punten voor {Woningwaarderingstelselgroep.prijsopslag_monumenten_en_nieuwbouw.naam}"
             )
             woningwaardering.punten = 50.0
         else:
             # 10 punten voor onzelfstandige woonruimten
             logger.info(
-                f"Eenheid ({eenheid.id}) is een rijksmonument en krijgt 10 punten voor {Woningwaarderingstelselgroep.prijsopslag_monumenten.naam}."
+                f"Eenheid ({eenheid.id}) is een rijksmonument en krijgt 10 punten voor {Woningwaarderingstelselgroep.prijsopslag_monumenten.naam}"
             )
             woningwaardering.punten = 10.0
 
         return woningwaardering
 
-    logger.debug(f"Eenheid ({eenheid.id}) behoort niet tot een rijksmonument.")
+    logger.debug(f"Eenheid ({eenheid.id}) behoort niet tot een rijksmonument")
     return None
 
 
@@ -108,7 +108,7 @@ def opslag_gemeentelijk_of_provinciaal_monument(
         for monument in eenheid.monumenten or []
     ):
         logger.info(
-            f"Eenheid ({eenheid.id}) is gemeentelijk of provinciaal monument en krijgt 15% opslag op de maximale huurprijs."
+            f"Eenheid ({eenheid.id}) is gemeentelijk of provinciaal monument en krijgt 15% opslag op de maximale huurprijs"
         )
         waardering = waarderingsgroep_builder.met_onderliggend(
             id="gemeentelijk_of_provinciaal_monument",
@@ -118,7 +118,7 @@ def opslag_gemeentelijk_of_provinciaal_monument(
         return waardering
 
     logger.debug(
-        f"Eenheid ({eenheid.id}) behoort niet tot een gemeentelijk of provinciaal monument."
+        f"Eenheid ({eenheid.id}) behoort niet tot een gemeentelijk of provinciaal monument"
     )
     return None
 
@@ -152,12 +152,12 @@ def opslag_beschermd_stads_of_dorpsgezicht(
         for monument in eenheid.monumenten or []
     ):
         logger.debug(
-            f"Eenheid ({eenheid.id}) behoort niet tot een rijksbeschermd stads- of dorpsgezicht."
+            f"Eenheid ({eenheid.id}) behoort niet tot een rijksbeschermd stads- of dorpsgezicht"
         )
         return None
 
-    logger.info(
-        f"Eenheid ({eenheid.id}) behoort tot een rijksbeschermd stads- of dorpsgezicht."
+    logger.debug(
+        f"Eenheid ({eenheid.id}) behoort tot een rijksbeschermd stads- of dorpsgezicht"
     )
 
     # check of de eenheid geen rijks-, gemeentelijk of provinciaal monument is
@@ -171,7 +171,7 @@ def opslag_beschermd_stads_of_dorpsgezicht(
         for monument in eenheid.monumenten or []
     ):
         logger.info(
-            f"Eenheid ({eenheid.id}) is een rijks-, gemeentelijk of provinciaal monument. Er wordt geen opslagpercentage voor rijksbeschermd stads- of dorpsgezicht toegepast."
+            f"Eenheid ({eenheid.id}) is een rijks-, gemeentelijk of provinciaal monument. Er wordt geen opslagpercentage voor rijksbeschermd stads- of dorpsgezicht toegepast"
         )
         return None
 
@@ -181,17 +181,20 @@ def opslag_beschermd_stads_of_dorpsgezicht(
             f"Eenheid ({eenheid.id}): geen bouwjaar gevonden",
             UserWarning,
         )
+        logger.info(
+            f"Eenheid ({eenheid.id}) krijgt geen opslag voor een rijksbeschermd stads- of dorpsgezicht"
+        )
         return None
 
     # check of de eenheid gebouwd is voor 1965
     if eenheid.bouwjaar >= 1965:
         logger.info(
-            f"Eenheid ({eenheid.id}) behoort tot een rijksbeschermd stads- of dorpsgezicht, maar is niet gebouwd voor 1965. Er wordt geen opslagpercentage toegepast."
+            f"Eenheid ({eenheid.id}) behoort tot een rijksbeschermd stads- of dorpsgezicht, maar is niet gebouwd voor 1965. Er wordt geen opslagpercentage toegepast"
         )
         return None
 
     logger.info(
-        f"Eenheid ({eenheid.id}) behoort tot een rijksbeschermd stads- of dorpsgezicht en krijgt 5% opslag op de maximale huurprijs."
+        f"Eenheid ({eenheid.id}) behoort tot een rijksbeschermd stads- of dorpsgezicht en krijgt 5% opslag op de maximale huurprijs"
     )
     waardering = waarderingsgroep_builder.met_onderliggend(
         id="rijksbeschermd_stads_of_dorpsgezicht",

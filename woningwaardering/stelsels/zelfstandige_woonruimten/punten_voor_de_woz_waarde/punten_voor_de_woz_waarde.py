@@ -93,13 +93,16 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         def _niet_waardeerbaar() -> WoningwaarderingResultatenWoningwaarderingGroep:
             # Incomplete invoer: geen waardering. ``punten = None`` (niet 0) zodat dit
             # onderscheidbaar is van een berekende nulscore.
+            logger.info(
+                f"Eenheid ({eenheid.id}) krijgt geen punten voor {self.stelselgroep.naam}"
+            )
             groep = waarderingsgroep_builder.build()
             groep.punten = None
             return groep
 
         if not woningwaardering_resultaat or not woningwaardering_resultaat.groepen:
-            logger.warning(
-                "Geen woningwaardering resultaat gevonden: Woningwaarderingresultaat wordt aangemaakt"
+            logger.debug(
+                f"Eenheid ({eenheid.id}): geen woningwaarderingresultaat gevonden; het woningwaarderingresultaat wordt aangemaakt"
             )
             # Inline: ZelfstandigeWoonruimten importeert deze stelselgroep (circulaire import).
             from woningwaardering.stelsels.zelfstandige_woonruimten.zelfstandige_woonruimten import (  # noqa: PLC0415
@@ -123,10 +126,13 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
                 UserWarning,
             )
             woz_eenheid = self._haal_minimum_woz_waarde_op()
+            logger.info(
+                f"Eenheid ({eenheid.id}): de berekening gebruikt de minimum WOZ-waarde van €{woz_eenheid.vastgestelde_waarde:.0f} voor peildatum {self.peildatum} (waardepeildatum {woz_eenheid.waardepeildatum})"
+            )
             gebruikt_minimum_waarde = True
         else:
             # Als er een relevante WOZ-waarde is, gebruik die
-            logger.info(
+            logger.debug(
                 f"Eenheid ({eenheid.id}): WOZ-waarde op waardepeildatum {woz_eenheid.waardepeildatum} is €{woz_eenheid.vastgestelde_waarde:.0f}"
             )
 
@@ -139,7 +145,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         ]
         if len(filtered) == 0:
             raise ValueError(
-                f"Eenheid ({eenheid.id}): lookup-table gefaald voor peildatum {waardepeildatum} voor {self.stelselgroep.naam}."
+                f"Eenheid ({eenheid.id}): lookuptabel geeft geen resultaat voor peildatum {waardepeildatum} voor {self.stelselgroep.naam}"
             )
         # Neem de meest recente datum die kleiner of gelijk is aan de waardepeildatum
         factoren = filtered.nlargest(1, "Peildatum")
@@ -150,7 +156,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
         if oppervlakte == 0:
             warnings.warn(
-                f"Eenheid ({eenheid.id}): kan geen punten voor de WOZ waarde berekenen omdat het totaal van de oppervlakte van stelselgroepen {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam} en {Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten.naam} 0 is",
+                f"Eenheid ({eenheid.id}) kan geen punten voor de WOZ-waarde berekenen omdat het totaal van de oppervlakte van stelselgroepen {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam} en {Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten.naam} 0 is",
                 UserWarning,
             )
             return _niet_waardeerbaar()
@@ -283,8 +289,17 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
         woz_punten = woz_punten_onafgerond
 
-        minimum_woz_punten = self._bereken_minimum_punten_nieuwbouw(
+        # Het nieuwbouwminimum en de cap rekenen allebei met rubriek 12. Bereken haar
+        # één keer, zodat de hulpberekening de eenheid niet twee keer doorloopt.
+        punten_rubriek_12 = self._punten_rubriek_12(
             eenheid, woningwaardering_resultaat, woz_punten
+        )
+        logger.debug(
+            f"Eenheid ({eenheid.id}): {Woningwaarderingstelselgroep.bijzondere_voorzieningen.naam} telt mee met {punten_rubriek_12} punten voor het nieuwbouwminimum en de cap op de WOZ"
+        )
+
+        minimum_woz_punten = self._bereken_minimum_punten_nieuwbouw(
+            eenheid, woningwaardering_resultaat, punten_rubriek_12
         )
 
         # §2.11.5 [ZEL]: nieuwbouwminimum; na toepassing geen cap (§2.11.7, 26,6%).
@@ -306,9 +321,10 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         # inbegrip van de bij zorgwoningen geldende toeslag"); zie de implementatie-
         # toelichting, 2.11.7. Rubriek 12 wordt pas na deze stelselgroep gewaardeerd,
         # dus berekenen we haar hier, met de verhoging over 1 t/m 11.1 (vóór de cap).
-        overige_punten = self._punten_rubrieken_1_tot_en_met_10(
-            woningwaardering_resultaat
-        ) + self._punten_rubriek_12(eenheid, woningwaardering_resultaat, woz_punten)
+        overige_punten = (
+            self._punten_rubrieken_1_tot_en_met_10(woningwaardering_resultaat)
+            + punten_rubriek_12
+        )
 
         woz_punten_rubriek = utils.rond_af_op_kwart(woz_punten)
         totaal_kwartpunten_zonder_cap = overige_punten + woz_punten_rubriek
@@ -328,8 +344,8 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             waardering_met_cap = utils.rond_af(totaal_kwartpunten_met_cap, 0)
 
             logger.debug(
-                f"Eenheid ({eenheid.id}): Waardering zonder cap: {waardering_zonder_cap} "
-                f"punten. Na toepassing van cap: {waardering_met_cap} punten."
+                f"Eenheid ({eenheid.id}): waardering zonder cap: {waardering_zonder_cap} "
+                f"punten. Na toepassing van cap: {waardering_met_cap} punten"
             )
 
             # 11.3: "Wanneer een woning zonder die beperking een waardering heeft van
@@ -385,14 +401,14 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         )
 
         if waardering_zonder_cap < drempel_cap_woz:
-            logger.info(
-                f"Cap op op de WOZ wordt niet toegepast omdat het totaal aantal punten minder is dan {drempel_cap_woz}."
+            logger.debug(
+                f"Eenheid ({eenheid.id}): cap op de WOZ wordt niet toegepast omdat het totaal aantal punten minder is dan {drempel_cap_woz}"
             )
             return None
 
         if self._is_corop_regel_van_toepassing(eenheid):
             logger.info(
-                f"Eenheid ({eenheid.id}): Cap op de WOZ wordt niet toegepast vanwege COROP-uitzondering voor kleine nieuwbouwwoningen in Amsterdam/Utrecht (2018-2022)"
+                f"Eenheid ({eenheid.id}): cap op de WOZ wordt niet toegepast vanwege COROP-uitzondering voor kleine nieuwbouwwoningen in Amsterdam/Utrecht (2018-2022)"
             )
             return None
 
@@ -416,7 +432,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         # ten hoogste 33%, wordt het aantal punten voor de WOZ-waarde afgerond naar
         # beneden op hele punten.
         correctiepunten = capped_woz_punten - Decimal(str(woz_punten))
-        logger.debug(f"Cap punten: {correctiepunten}")
+        logger.debug(f"Eenheid ({eenheid.id}): cap punten: {correctiepunten}")
         afrondingscorrectie = min(
             (
                 utils.rond_af(capped_woz_punten, 0, rounding=ROUND_DOWN)
@@ -424,7 +440,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             ),
             Decimal(0.0),
         )
-        logger.debug(f"Afronding punten: {afrondingscorrectie}")
+        logger.debug(f"Eenheid ({eenheid.id}): afronding punten: {afrondingscorrectie}")
 
         return correctiepunten + afrondingscorrectie
 
@@ -450,7 +466,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         ]
         if len(filtered_df) == 0:
             raise ValueError(
-                f"Lookup-table gefaald voor peildatum {self.peildatum} voor {self.stelselgroep.naam}."
+                f"Lookuptabel geeft geen resultaat voor peildatum {self.peildatum} voor {self.stelselgroep.naam}"
             )
         # Neem de hoogste datum die kleiner of gelijk is aan de peildatum
         filtered_df = filtered_df.sort_values("Peildatum", ascending=False).head(1)
@@ -460,10 +476,6 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         # Bij gebruik van de minimumwaarde moet de waardepeildatum 1 januari zijn van
         # het jaar voor de datum van de opgehaalde minimum WOZ-waarde
         waardepeildatum = date(minimum_woz_waarde_datum.year - 1, 1, 1)
-
-        logger.info(
-            f"Minimum WOZ-waarde voor peildatum {self.peildatum} is €{minimum_woz_waarde:.0f} (waardepeildatum: {waardepeildatum})"
-        )
 
         return EenhedenWozEenheid(
             vastgestelde_waarde=float(minimum_woz_waarde),
@@ -507,8 +519,8 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             ),
             start=Decimal("0"),
         )
-        logger.info(
-            f"Eenheid ({eenheid.id}): Oppervlakte stelselgroepen van {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam} plus {Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten.naam} is {oppervlakte}m2"
+        logger.debug(
+            f"Eenheid ({eenheid.id}): oppervlakte van de stelselgroepen {Woningwaarderingstelselgroep.oppervlakte_van_vertrekken.naam} plus {Woningwaarderingstelselgroep.oppervlakte_van_overige_ruimten.naam} is {oppervlakte}m²"
         )
 
         # Wettekst, Bijlage I onder A, onderdeel 11.1:
@@ -529,8 +541,8 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             start=Decimal("0"),
         )
         if parkeerplekken_oppervlakte > 0:
-            logger.info(
-                f"Eenheid ({eenheid.id}): Oppervlakte parkeerplekken Type I van {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam} is {parkeerplekken_oppervlakte}m2"
+            logger.debug(
+                f"Eenheid ({eenheid.id}): oppervlakte van de parkeerplekken type I van {Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten.naam} is {parkeerplekken_oppervlakte}m²"
             )
 
         totaal = oppervlakte + parkeerplekken_oppervlakte
@@ -540,7 +552,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         self,
         eenheid: EenhedenEenheid,
         woningwaardering_resultaat: WoningwaarderingResultatenWoningwaarderingResultaat,
-        woz_punten_onafgerond: Decimal,
+        punten_rubriek_12: Decimal,
     ) -> Decimal:
         """
         Berekent de minimum punten voor steselgroep WOZ-waarde bij nieuwbouw of hoogniveau renovatie.
@@ -548,7 +560,8 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         Args:
             eenheid (EenhedenEenheid): De eenheid.
             woningwaardering_resultaat (WoningwaarderingResultatenWoningwaarderingResultaat): woningwaardering resultaten.
-            woz_punten_onafgerond (Decimal): Som van onafgeronde onderdelen I en II (rubriek 11.1).
+            punten_rubriek_12 (Decimal): De punten van rubriek 12, berekend met
+                `_punten_rubriek_12`.
 
         Returns:
             Decimal: De minimum punten voor stelselgroep WOZ-waarde.
@@ -557,8 +570,11 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         minimum_punten = Decimal("0")
         if not eenheid.bouwjaar:
             warnings.warn(
-                f"Eenheid ({eenheid.id}): geen bouwjaar gevonden. Kan niet bepalen of woning onder nieuwbouw valt.",
+                f"Eenheid ({eenheid.id}): geen bouwjaar gevonden. Kan niet bepalen of woning onder nieuwbouw valt",
                 UserWarning,
+            )
+            logger.info(
+                f"Eenheid ({eenheid.id}) krijgt geen minimumpunten voor nieuwbouw in {self.stelselgroep.naam}"
             )
 
         bouwjaar = eenheid.bouwjaar
@@ -571,9 +587,6 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
         if bouwjaar and 2015 <= bouwjaar <= 2019:
             punten_rubrieken_1_tot_en_met_10 = self._punten_rubrieken_1_tot_en_met_10(
                 woningwaardering_resultaat
-            )
-            punten_rubriek_12 = self._punten_rubriek_12(
-                eenheid, woningwaardering_resultaat, woz_punten_onafgerond
             )
             punten_critische_stelselgroepen = (
                 punten_rubrieken_1_tot_en_met_10 + punten_rubriek_12
@@ -679,6 +692,8 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
             stelsel=self.stelsel,
             waarderingsgroep_builder=builder,
             woningwaardering_resultaat=resultaat_tot_en_met_11_1,
+            # De stelselgroep Bijzondere voorzieningen logt rubriek 12 zelf.
+            log=False,
         )
         return Decimal(str(builder.build().punten or 0))
 
@@ -707,7 +722,7 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
                 str(factoren["Onderdeel II Nieuwbouw/COROP"].values[0])
             )
             logger.info(
-                f"Eenheid ({eenheid.id}): Speciale COROP-regels van toepassing. Factor onderdeel II is {factor_onderdeel_II_corop} in plaats van {factor_onderdeel_II}"
+                f"Eenheid ({eenheid.id}): speciale COROP-regels van toepassing. Factor onderdeel II is {factor_onderdeel_II_corop} in plaats van {factor_onderdeel_II}"
             )
             return factor_onderdeel_II_corop
 
@@ -775,12 +790,12 @@ class PuntenVoorDeWozWaarde(Stelselgroep):
 
         if eenheid.gebruiksoppervlakte is None:
             warnings.warn(
-                f"Eenheid ({eenheid.id}): geen gebruiksoppervlakte gevonden voor eenheid in COROP-gebied Amsterdam/Utrecht.",
+                f"Eenheid ({eenheid.id}): geen gebruiksoppervlakte gevonden voor eenheid in COROP-gebied Amsterdam/Utrecht",
                 UserWarning,
             )
             return False
 
-        logger.info(
+        logger.debug(
             f"Eenheid ({eenheid.id}): COROP-regels van toepassing - Bouwjaar: {eenheid.bouwjaar}, Gebruiksoppervlakte: {eenheid.gebruiksoppervlakte}m², COROP-gebied: {corop_gebied['naam']} ({corop_gebied['code']})"
         )
 

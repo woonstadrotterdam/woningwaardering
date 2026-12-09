@@ -23,8 +23,8 @@ PUNTEN VOOR DE WOZ-WAARDE
 ## Waarschuwingen
 
 - UserWarning: Eenheid (eenheid): 'energieprestaties' is None
-- UserWarning: Eenheid (eenheid) heeft geen pandsoort Eengezinswoning of Meergezinswoning en komt daarom niet in aanmerking voor waardering onder stelselgroep Energieprestatie.
-- UserWarning: Eenheid (eenheid) kan niet gewaardeerd worden voor stelselgroep Keuken omdat er geen keuken is gevonden.
+- UserWarning: Eenheid (eenheid) heeft geen pandsoort Eengezinswoning of Meergezinswoning en komt daarom niet in aanmerking voor waardering onder stelselgroep Energieprestatie
+- UserWarning: Eenheid (eenheid) kan niet gewaardeerd worden voor stelselgroep Keuken omdat er geen keuken is gevonden
 - UserWarning: Eenheid (eenheid): geen adres gevonden voor COROP-gebied bepaling
 
 ## Input

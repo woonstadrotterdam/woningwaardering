@@ -1,5 +1,8 @@
 import asyncio
 import warnings
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from importlib.resources import files
@@ -73,7 +76,7 @@ def controleer_peildatum(peildatum: date) -> None:
     if not ONDERSTEUNDE_PEILDATUM_VANAF <= peildatum < ONDERSTEUNDE_PEILDATUM_TOT:
         raise ValueError(
             f"Peildatum {peildatum} wordt niet ondersteund. "
-            "De ondersteunde periode loopt van 01-01-2026 tot en met 31-12-2026."
+            "De ondersteunde periode loopt van 01-01-2026 tot en met 31-12-2026"
         )
 
 
@@ -298,7 +301,7 @@ def voeg_stelselgroep_afronding_toe(
 
     if stelselgroep.name is None:
         raise ValueError(
-            "Stelselgroep heeft geen naam voor de Afronding-op-kwartpunten-criterium-id."
+            "Stelselgroep heeft geen naam voor de Afronding-op-kwartpunten-criterium-id"
         )
 
     afronding_id = f"{stelselgroep.name}__{AFRONDING_OP_KWARTPUNTEN_ID_SEGMENT}"
@@ -448,7 +451,7 @@ def waarschuw_dubbele_ids(instance: BaseModel) -> None:
                 if aantal > 1:
                     warnings.warn(
                         f"Id '{id_waarde}' komt {aantal} keer voor in "
-                        f"'{type(instance).__name__}.{veld}'.",
+                        f"'{type(instance).__name__}.{veld}'",
                         UserWarning,
                     )
             for item in items:
@@ -611,7 +614,7 @@ def _waarschuw_als_aangeleverde_soort_afwijkt(
         return
     warnings.warn(
         f"Ruimte '{ruimte.naam}' ({ruimte.id}) is aangeleverd als "
-        f"{aangeleverd.naam} maar wordt gewaardeerd als {resultaat.naam}.",
+        f"{aangeleverd.naam} maar wordt gewaardeerd als {resultaat.naam}",
         UserWarning,
     )
 
@@ -677,16 +680,16 @@ def _classificeer_ruimte(
         if ruimte.soort == Ruimtesoort.vertrek:
             if ruimte.detail_soort != Ruimtedetailsoort.zoldervertrek:
                 logger.debug(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) is geen {Ruimtedetailsoort.zoldervertrek.naam} en voldoet daarmee niet aan de afwerkingseisen voor {Ruimtesoort.vertrek.naam}: er wordt gekeken of de ruimte als {Ruimtesoort.overige_ruimten.naam} gewaardeerd kan worden."
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) is geen {Ruimtedetailsoort.zoldervertrek.naam} en voldoet daarmee niet aan de afwerkingseisen voor {Ruimtesoort.vertrek.naam}: er wordt gekeken of de ruimte als {Ruimtesoort.overige_ruimten.naam} gewaardeerd kan worden"
                 )
             elif heeft_vaste_trap(ruimte) and opp_met_kasten >= Decimal("4"):
                 logger.debug(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) is via een vaste trap bereikbaar: Ruimte wordt gewaardeerd als {Ruimtesoort.vertrek.naam}."
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) is via een vaste trap bereikbaar: de ruimte wordt gewaardeerd als {Ruimtesoort.vertrek.naam}"
                 )
                 return Ruimtesoort.vertrek
             else:
                 logger.debug(
-                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) voldoet niet aan de eisen voor {Ruimtesoort.vertrek.naam}: er wordt gekeken of de ruimte als {Ruimtesoort.overige_ruimten.naam} gewaardeerd kan worden."
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}) voldoet niet aan de eisen voor {Ruimtesoort.vertrek.naam}: er wordt gekeken of de ruimte als {Ruimtesoort.overige_ruimten.naam} gewaardeerd kan worden"
                 )
 
         # 2.2.2.3 Zolderruimte zonder vaste trap
@@ -705,7 +708,7 @@ def _classificeer_ruimte(
             logger.debug(
                 f"Ruimte '{ruimte.naam}' ({ruimte.id}) voldoet niet aan de eisen voor "
                 f"{Ruimtesoort.overige_ruimten.naam} (heeft een oppervlakte van minder "
-                "dan 2,00 m²): Ruimte wordt niet gewaardeerd."
+                "dan 2,00 m²): de ruimte wordt niet gewaardeerd"
             )
         return None
 
@@ -745,9 +748,162 @@ def _classificeer_ruimte(
     return None
 
 
+# De classificatie per ruimte tijdens één woningwaardering. De sleutel is `id(ruimte)`. De
+# waarde bevat ook de ruimte zelf: zo blijft de ruimte bestaan, en kan Python haar id
+# niet aan een ander object geven zolang de cache bestaat.
+_classificaties: ContextVar[
+    dict[int, tuple[EenhedenRuimte, RuimtesoortReferentiedata | None]] | None
+] = ContextVar("_classificaties", default=None)
+
+
+@contextmanager
+def onthoud_classificaties() -> Iterator[None]:
+    """
+    Onthoudt binnen dit blok de classificatie van elke ruimte.
+
+    Meerdere stelselgroepen classificeren dezelfde ruimte. Binnen dit blok
+    classificeert `classificeer_ruimte` elke ruimte één keer, en geeft hij de
+    meldingen van de classificatie dus ook één keer. Is er al een blok actief, dan
+    gebruikt dit blok dezelfde cache.
+    """
+    if _classificaties.get() is not None:
+        yield
+        return
+
+    token = _classificaties.set({})
+    try:
+        yield
+    finally:
+        _classificaties.reset(token)
+
+
+# De ruimten die niet meetellen, per stelselgroep, tijdens één blok van
+# `verzamel_niet_meetellende_ruimten`.
+_niet_meetellende_ruimten: ContextVar[dict[str, list[EenhedenRuimte]] | None] = (
+    ContextVar("_niet_meetellende_ruimten", default=None)
+)
+
+
+@contextmanager
+def verzamel_niet_meetellende_ruimten(eenheid: EenhedenEenheid) -> Iterator[None]:
+    """
+    Verzamelt binnen dit blok de ruimten die niet meetellen voor een stelselgroep.
+
+    Aan het eind van het blok geeft de functie per stelselgroep één DEBUG-melding
+    met alle ruimten die niet meetellen. Zonder dit blok meldt
+    `meld_niet_meetellende_ruimte` elke ruimte apart.
+
+    Args:
+        eenheid (EenhedenEenheid): De eenheid die gewaardeerd wordt.
+
+    Yields:
+        None: Het blok waarin de ruimten verzameld worden.
+    """
+    token = _niet_meetellende_ruimten.set({})
+    try:
+        yield
+        for stelselgroep_naam, ruimten in (
+            _niet_meetellende_ruimten.get() or {}
+        ).items():
+            onderwerp = (
+                "1 ruimte telt"
+                if len(ruimten) == 1
+                else f"{len(ruimten)} ruimten tellen"
+            )
+            logger.debug(
+                f"Eenheid ({eenheid.id}): {onderwerp} niet mee voor {stelselgroep_naam}: "
+                + ", ".join(f"'{ruimte.naam}' ({ruimte.id})" for ruimte in ruimten)
+            )
+    finally:
+        _niet_meetellende_ruimten.reset(token)
+
+
+def meld_niet_meetellende_ruimte(
+    ruimte: EenhedenRuimte, stelselgroep: Referentiedata
+) -> None:
+    """
+    Meldt dat een ruimte niet meetelt voor een stelselgroep, omdat de voorwaarde ontbreekt.
+
+    Binnen `verzamel_niet_meetellende_ruimten` onthoudt de functie de ruimte voor
+    één melding per stelselgroep. Daarbuiten geeft de functie direct een
+    DEBUG-melding voor de ruimte.
+
+    Args:
+        ruimte (EenhedenRuimte): De ruimte die niet meetelt.
+        stelselgroep (Referentiedata): De stelselgroep waarvoor de ruimte niet meetelt.
+    """
+    verzameling = _niet_meetellende_ruimten.get()
+    if verzameling is None:
+        logger.debug(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {stelselgroep.naam}"
+        )
+        return
+    verzameling.setdefault(str(stelselgroep.naam), []).append(ruimte)
+
+
+# De ontbrekende velden van een ruimte met een warning tijdens één woningwaardering.
+# De sleutel is `id(ruimte)` en het veld. De waarde is de ruimte zelf: zo blijft de
+# ruimte bestaan, en kan Python haar id niet aan een ander object geven.
+_ontbrekende_velden: ContextVar[dict[tuple[int, str], EenhedenRuimte] | None] = (
+    ContextVar("_ontbrekende_velden", default=None)
+)
+
+
+@contextmanager
+def onthoud_ontbrekende_velden() -> Iterator[None]:
+    """
+    Onthoudt binnen dit blok welke ontbrekende velden van een ruimte een warning kregen.
+
+    Meerdere stelselgroepen controleren hetzelfde veld van dezelfde ruimte. Binnen
+    dit blok geeft `meld_ontbrekend_veld` de warning één keer per ruimte en veld. Is
+    er al een blok actief, dan gebruikt dit blok hetzelfde geheugen.
+    """
+    if _ontbrekende_velden.get() is not None:
+        yield
+        return
+
+    token = _ontbrekende_velden.set({})
+    try:
+        yield
+    finally:
+        _ontbrekende_velden.reset(token)
+
+
+def meld_ontbrekend_veld(ruimte: EenhedenRuimte, veld: str, gevolg: str) -> None:
+    """
+    Meldt een ontbrekend veld van een ruimte en het gevolg voor de stelselgroep.
+
+    De warning "heeft geen <veld>" komt binnen `onthoud_ontbrekende_velden` één keer
+    per ruimte en veld, en daarbuiten elke keer. De INFO-logregel met het gevolg
+    komt altijd, en noemt ook de oorzaak: de warning staat misschien bij een
+    andere stelselgroep.
+
+    Args:
+        ruimte (EenhedenRuimte): De ruimte waarvan het veld ontbreekt.
+        veld (str): Het ontbrekende veld, bijvoorbeeld "detailsoort".
+        gevolg (str): Het gevolg, als zin na de ruimte, bijvoorbeeld
+            "telt niet mee voor Keuken".
+    """
+    gemeld = _ontbrekende_velden.get()
+    sleutel = (id(ruimte), veld)
+    if gemeld is None or sleutel not in gemeld:
+        if gemeld is not None:
+            gemeld[sleutel] = ruimte
+        warnings.warn(
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen {veld}",
+            UserWarning,
+            stacklevel=2,
+        )
+    logger.info(
+        f"Ruimte '{ruimte.naam}' ({ruimte.id}) {gevolg}, want de {veld} ontbreekt"
+    )
+
+
 def classificeer_ruimte(ruimte: EenhedenRuimte) -> RuimtesoortReferentiedata | None:
     """
     Classificeert de ruimte volgens het Woningwaarderingstelsel
+
+    Binnen `onthoud_classificaties` classificeert de functie elke ruimte één keer.
 
     Args:
         ruimte (EenhedenRuimte): De ruimte die geclassificeerd moet worden.
@@ -756,20 +912,35 @@ def classificeer_ruimte(ruimte: EenhedenRuimte) -> RuimtesoortReferentiedata | N
         RuimtesoortReferentiedata | None: De classificatie van de ruimte volgens het Woningwaarderingstelsel.
             Geeft `None` terug als de ruimte niet kan worden gewaardeerd.
     """
+    cache = _classificaties.get()
+    if cache is not None and id(ruimte) in cache:
+        return cache[id(ruimte)][1]
 
-    if ruimte.oppervlakte is None:
-        warning_msg = f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen oppervlakte"
-        warnings.warn(warning_msg, UserWarning)
-        return None
+    resultaat = _classificeer_ruimte_zonder_cache(ruimte)
+    if cache is not None:
+        cache[id(ruimte)] = (ruimte, resultaat)
+    return resultaat
 
-    if ruimte.soort is None:
-        warning_msg = f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen soort"
-        warnings.warn(warning_msg, UserWarning)
-        return None
 
-    if ruimte.detail_soort is None:
-        warning_msg = f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen detailsoort"
-        warnings.warn(warning_msg, UserWarning)
+def _eerste_ontbrekende_veld(**velden: object) -> str | None:
+    """Geef de naam van het eerste veld zonder waarde, of None als elk veld een waarde heeft."""
+    return next((naam for naam, waarde in velden.items() if waarde is None), None)
+
+
+def _classificeer_ruimte_zonder_cache(
+    ruimte: EenhedenRuimte,
+) -> RuimtesoortReferentiedata | None:
+    ontbrekend = _eerste_ontbrekende_veld(
+        oppervlakte=ruimte.oppervlakte,
+        soort=ruimte.soort,
+        detailsoort=ruimte.detail_soort,
+    )
+    if ontbrekend is not None:
+        meld_ontbrekend_veld(
+            ruimte,
+            ontbrekend,
+            "kan niet worden geclassificeerd en telt niet mee als vertrek, overige ruimte of buitenruimte",
+        )
         return None
 
     # §2.2.4 Kasten: kastoppervlakte telt mee voor drempeltoets van minimale oppervlakte voor vertrek/overige ruimte.
@@ -793,16 +964,6 @@ def voeg_oppervlakte_kasten_toe_aan_ruimte(ruimte: EenhedenRuimte) -> str:
 
     criterium_naam = weergavenaam(ruimte)
 
-    if ruimte.detail_soort is None or ruimte.detail_soort is None:
-        message = f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen detailsoort"
-        warnings.warn(message, UserWarning)
-        return criterium_naam
-
-    if ruimte.oppervlakte is None:
-        message = f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen oppervlakte"
-        warnings.warn(message, UserWarning)
-        return criterium_naam
-
     # Van vaste kasten wordt de netto oppervlakte bepaald
     # en bij de oppervlakte van de betreffende ruimte opgeteld.
     # Een kast waarvan de deur uitkomt op een
@@ -818,11 +979,11 @@ def voeg_oppervlakte_kasten_toe_aan_ruimte(ruimte: EenhedenRuimte) -> str:
         aantal_ruimte_kasten = len(ruimte_kasten)
 
         if aantal_ruimte_kasten > 0:
-            logger.info(
+            logger.debug(
                 f"Ruimte '{ruimte.naam}' ({ruimte.id}): de netto oppervlakte van "
                 f"{aantal_ruimte_kasten} verbonden "
                 f"{'kast' if aantal_ruimte_kasten == 1 else 'kasten'} telt mee "
-                "voor de oppervlaktewaardering."
+                "voor de oppervlaktewaardering"
             )
 
             criterium_naam = (
@@ -970,11 +1131,11 @@ def get_woonplaats(adres: EenhedenEenheidadres) -> EenhedenWoonplaats | None:
     if not adres.postcode or not adres.huisnummer:
         return None
 
-    logger.info("Woonplaats wordt opgehaald via de PDOK Locatieserver")
+    logger.debug("Woonplaats wordt opgehaald via de PDOK Locatieserver")
 
     if not adres.huisnummer.isnumeric():
         warnings.warn(
-            f'Huisnummer "{adres.huisnummer}" moet numeriek zijn. Maak gebruik van de attributen huisnummer, huisnummerToevoeging en huisletter voor de nummeraanduiding.'
+            f'Huisnummer "{adres.huisnummer}" moet numeriek zijn. Maak gebruik van de attributen huisnummer, huisnummerToevoeging en huisletter voor de nummeraanduiding'
         )
 
     postcode = adres.postcode.replace(" ", "")
@@ -999,7 +1160,7 @@ def get_woonplaats(adres: EenhedenEenheidadres) -> EenhedenWoonplaats | None:
         # gevonden met huisletter en huisnummertoevoeging, dan volstaat het
         # huisnummer, mits alle gevonden adressen op dat huisnummer in dezelfde
         # woonplaats liggen.
-        logger.info(
+        logger.debug(
             f"Adres {_formatteer_adresomschrijving(adres)} niet gevonden met "
             f"huisletter en huisnummertoevoeging; woonplaats wordt bepaald op "
             f"basis van postcode en huisnummer"
@@ -1023,7 +1184,7 @@ def get_woonplaats(adres: EenhedenEenheidadres) -> EenhedenWoonplaats | None:
             f"Woonplaats {naam} is gevonden voor adres "
             f"{_formatteer_adresomschrijving(adres)}, terwijl woonplaats "
             f"{adres.woonplaats.naam} is opgegeven. Kan geen woonplaats "
-            f"bepalen voor de waardering.",
+            f"bepalen voor de waardering",
             UserWarning,
         )
         return None

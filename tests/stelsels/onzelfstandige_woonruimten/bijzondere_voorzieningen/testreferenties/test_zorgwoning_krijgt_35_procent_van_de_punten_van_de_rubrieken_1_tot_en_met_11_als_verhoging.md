@@ -18,7 +18,7 @@ BIJZONDERE VOORZIENINGEN
 ## Waarschuwingen
 
 - UserWarning: Eenheid (meergezinswoning_van_71_m2): 'energieprestaties' is None
-- UserWarning: Eenheid meergezinswoning_van_71_m2: geen WOZ-waarde aangeleverd
+- UserWarning: Eenheid (meergezinswoning_van_71_m2): geen WOZ-waarde aangeleverd
 
 ## Input
 
