@@ -41,7 +41,7 @@ from woningwaardering.vera.referentiedata import (
 class GemeenschappelijkeBinnenruimtenGedeeldMetMeerdereAdressen(Stelselgroep):
     def __init__(
         self,
-        peildatum: date = date.today(),
+        peildatum: date | None = None,
     ) -> None:
         self.stelsel = Woningwaarderingstelsel.onzelfstandige_woonruimten
         self.stelselgroep = Woningwaarderingstelselgroep.gemeenschappelijke_binnenruimten_gedeeld_met_meerdere_adressen

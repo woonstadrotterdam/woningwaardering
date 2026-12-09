@@ -55,7 +55,7 @@ MAXIMERING_WOZ_PUNTEN_CRITERIUM_ID = f"{Woningwaarderingstelselgroep.punten_voor
 class PuntenVoorDeWozWaarde(Stelselgroep):
     def __init__(
         self,
-        peildatum: date = date.today(),
+        peildatum: date | None = None,
     ) -> None:
         self.stelsel = Woningwaarderingstelsel.zelfstandige_woonruimten
         self.stelselgroep = Woningwaarderingstelselgroep.punten_voor_de_woz_waarde

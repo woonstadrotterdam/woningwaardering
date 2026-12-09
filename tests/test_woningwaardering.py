@@ -1,5 +1,7 @@
 from collections import Counter
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -69,3 +71,18 @@ def test_eenheid_met_een_ongeldig_woningwaarderingstelsel_geeft_een_fout(peildat
 
     with pytest.raises(ValueError, match="ongeldig woningwaarderingstelsel-attribuut"):
         Woningwaardering(peildatum=peildatum).waardeer(eenheid)
+
+
+def test_zonder_peildatum_gebruikt_woningwaardering_de_datum_van_het_aanmaken(
+    time_machine,
+):
+    """Zonder peildatum krijgt elke Woningwaardering de datum van het aanmaken, niet de datum van het importeren."""
+    amsterdam = ZoneInfo("Europe/Amsterdam")
+
+    time_machine.move_to(datetime(2026, 6, 30, 12, tzinfo=amsterdam), tick=False)
+    eerste = Woningwaardering()
+    time_machine.move_to(datetime(2026, 7, 1, 12, tzinfo=amsterdam), tick=False)
+    tweede = Woningwaardering()
+
+    assert eerste.peildatum == date(2026, 6, 30)
+    assert tweede.peildatum == date(2026, 7, 1)

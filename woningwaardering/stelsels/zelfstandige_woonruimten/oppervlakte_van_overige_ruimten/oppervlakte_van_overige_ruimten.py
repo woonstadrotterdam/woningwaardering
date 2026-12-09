@@ -37,7 +37,7 @@ from woningwaardering.vera.referentiedata import (
 class OppervlakteVanOverigeRuimten(Stelselgroep):
     def __init__(
         self,
-        peildatum: date = date.today(),
+        peildatum: date | None = None,
     ) -> None:
         super().__init__(
             peildatum=peildatum,

@@ -21,7 +21,7 @@ from woningwaardering.vera.referentiedata import (
 
 
 class ZelfstandigeWoonruimten(Stelsel):
-    def __init__(self, peildatum: date = date.today()) -> None:
+    def __init__(self, peildatum: date | None = None) -> None:
         super().__init__(
             stelsel=Woningwaarderingstelsel.zelfstandige_woonruimten,
             peildatum=peildatum,
