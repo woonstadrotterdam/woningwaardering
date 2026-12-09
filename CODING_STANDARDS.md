@@ -23,6 +23,7 @@ Deze standaarden worden bij review afgedwongen (`/code-review`). Mechanische reg
 ## Comments
 
 - Gebruik comments vooral om beleidsregels herleidbaar te maken: neem waar mogelijk de relevante tekst uit het beleidsboek, de implementatietoelichting of de [wettekst](https://wetten.overheid.nl/BWBR0003237/2026-01-01) letterlijk op bij de bijbehorende code, met paragraafnummer of artikel en lid.
+- Leg in een comment uit waarom de code zo werkt, ook als de implementatietoelichting dezelfde uitleg geeft. De implementatietoelichting is voor de gebruiker, het comment voor de ontwikkelaar. Noem het paragraafnummer als de implementatietoelichting dezelfde beleidsregel toelicht.
 - Schrijf comments voor de lezer van de huidige code, niet voor de reviewer van de wijziging: verwijs niet naar verwijderde of oude code ("dit is niet meer nodig", "voorheen gebeurde hier X"). Zulke uitleg hoort in het commitbericht of de PR-beschrijving.
 
 ```python

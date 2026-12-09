@@ -22,11 +22,6 @@ labels: needs-triage
 
 <!-- Waarom nu: welke input, welk issue of welke tegenstrijdigheid in code of implementatietoelichting. -->
 
-### Bronnen
-
-<!-- Citeer wettekst en/of online beleidsboek letterlijk, met paragraaf- of artikelnummer en link (zie docs/voor-ontwikkelaars/bronnen.md).
-     Zeg expliciet wat een aanname van de package is en waar VERA-data of het inputmodel tekortschiet. -->
-
 ### Huidig en voorgesteld gedrag
 
 <!-- Minimale voorbeelden met de punten voor en na de wijziging, in de vorm uit docs/agents/voor-en-na.md. -->
@@ -39,8 +34,19 @@ labels: needs-triage
 
 ### Acceptatiecriteria
 
+<!-- Controleerbaar zonder de code te lezen: output bij een benoemde input, of tekst die een gebruiker leest. -->
+
 1.
+
+### Aanpak
+
+<!-- Optioneel. Beslissingen over waar of hoe de code verandert, bijvoorbeeld uit grilling: welke functie of welke gedeelde logica. Een beslissing hier is bindend; wil de bouwer afwijken, dan vraagt hij de gebruiker. Herhaal geen regel uit AGENTS.md, CODING_STANDARDS.md of docs/voor-ontwikkelaars/. -->
 
 ### Relatie met andere issues
 
 <!-- Bouwt voort op, wijzigt of blokkeert welke issues? -->
+
+### Bronnen
+
+<!-- Citeer wettekst en/of online beleidsboek letterlijk, met paragraaf- of artikelnummer en link (zie docs/voor-ontwikkelaars/bronnen.md).
+     Zeg expliciet wat een aanname van de package is en waar VERA-data of het inputmodel tekortschiet. -->
