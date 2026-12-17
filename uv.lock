@@ -11,7 +11,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-11-05T09:12:17.458533Z"
+exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P1W"
 
 [options.exclude-newer-package]
@@ -262,12 +262,12 @@ name = "black"
 version = "26.10.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "click", marker = "sys_platform != 'emscripten'" },
-    { name = "mypy-extensions", marker = "sys_platform != 'emscripten'" },
-    { name = "packaging", marker = "sys_platform != 'emscripten'" },
-    { name = "pathspec", marker = "sys_platform != 'emscripten'" },
-    { name = "platformdirs", marker = "sys_platform != 'emscripten'" },
-    { name = "pytokens", marker = "sys_platform != 'emscripten'" },
+    { name = "click" },
+    { name = "mypy-extensions" },
+    { name = "packaging" },
+    { name = "pathspec" },
+    { name = "platformdirs" },
+    { name = "pytokens" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/f8/65/a9611a6ec0a8c88d86e59385da02d68d9533f7e86a05913d20c67be54029/black-26.10.1.tar.gz", hash = "sha256:5f9f83beae62437e060dafd53d7f1fc327e3d3494f74d72ee5c2b73eb90fc4e7", size = 741979, upload-time = "2026-10-10T04:13:40.776Z" }
 wheels = [
@@ -843,7 +843,7 @@ name = "jinxed"
 version = "1.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "ansicon", marker = "sys_platform == 'win32'" },
+    { name = "ansicon" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/20/d0/59b2b80e7a52d255f9e0ad040d2e826342d05580c4b1d7d7747cfb8db731/jinxed-1.3.0.tar.gz", hash = "sha256:1593124b18a41b7a3da3b078471442e51dbad3d77b4d4f2b0c26ab6f7d660dbf", size = 80981, upload-time = "2024-07-31T22:39:18.854Z" }
 wheels = [
@@ -962,7 +962,7 @@ wheels = [
 
 [[package]]
 name = "monumenten"
-version = "3.0.0"
+version = "3.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiocache" },
@@ -973,9 +973,9 @@ dependencies = [
     { name = "tqdm" },
     { name = "truststore" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/63/a8/44673f70c7cb98f40b41b012bd4f645df99b6699a36d2dd851c6c0caa280/monumenten-3.0.0.tar.gz", hash = "sha256:52a1cd5cc13190e84c926af3351f86a959418cfdfd710c5bd556d019b14243bc", size = 220155, upload-time = "2026-11-12T05:43:37.33Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/2d/2b/cdb1eed925f3b83303ac8e6a5c50fa5a59163e688516cf3234397d8adb4a/monumenten-3.0.1.tar.gz", hash = "sha256:1b4caeda75924a072164ec2457a5be580965de2122d2c06b5057b92893e96048", size = 224737, upload-time = "2026-12-17T10:32:35.796Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e7/48/ed4b2a178464980ef72ad139243f1a4e8269b0ee6b677e1c4b6f40aa5e23/monumenten-3.0.0-py3-none-any.whl", hash = "sha256:fb60df3fcdfc4346f537c590a0ad5232b26eaa022cacbb4a0443fdb24d7d2ac6", size = 50331, upload-time = "2026-11-12T05:43:36.068Z" },
+    { url = "https://files.pythonhosted.org/packages/57/85/d1c5d98dce63b1f87daedfd46de828fa9cc289a9284bfd6e0e51255030e2/monumenten-3.0.1-py3-none-any.whl", hash = "sha256:15c4b4f3253fb5171a7b7e780754e9dbedc0f0ce9407d28d49a8f8c4400a7960", size = 50327, upload-time = "2026-12-17T10:32:34.457Z" },
 ]
 
 [[package]]
@@ -2275,7 +2275,7 @@ requires-dist = [
     { name = "jinja2", marker = "extra == 'dev'", specifier = ">=3.1" },
     { name = "libcst", marker = "extra == 'dev'", specifier = "==1.4" },
     { name = "loguru", specifier = ">=0.7" },
-    { name = "monumenten", marker = "extra == 'monumenten'", specifier = ">=3.0.0" },
+    { name = "monumenten", marker = "extra == 'monumenten'", specifier = ">=3.0.1" },
     { name = "pandas", specifier = ">=2.2" },
     { name = "pre-commit", marker = "extra == 'test'", specifier = ">=3.3" },
     { name = "pydantic", specifier = ">=2.10" },
