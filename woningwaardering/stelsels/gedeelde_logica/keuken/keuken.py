@@ -13,7 +13,11 @@ from woningwaardering.stelsels.gedeelde_logica.aanrecht import (
     AANRECHT_MINIMALE_LENGTE_MM,
     heeft_valide_aanrecht,
 )
-from woningwaardering.stelsels.utils import weergavenaam
+from woningwaardering.stelsels.utils import (
+    meld_niet_meetellende_ruimte,
+    meld_ontbrekend_veld,
+    weergavenaam,
+)
 from woningwaardering.vera.bvg.generated import (
     EenhedenRuimte,
     Referentiedata,
@@ -47,9 +51,7 @@ def waardeer_keuken(
     deler: int = 1,
 ) -> list[WaarderingBuilder]:
     if not _is_keuken(ruimte):
-        logger.debug(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {Woningwaarderingstelselgroep.keuken.naam}"
-        )
+        meld_niet_meetellende_ruimte(ruimte, Woningwaarderingstelselgroep.keuken)
         return []
 
     ruimte_criterium = waarderingsgroep_builder.met_subgroep(
@@ -125,9 +127,10 @@ def _is_keuken(ruimte: EenhedenRuimte) -> bool:
     valide_aanrecht = heeft_valide_aanrecht(ruimte)
 
     if not ruimte.detail_soort:
-        warnings.warn(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft geen detailsoort",
-            UserWarning,
+        meld_ontbrekend_veld(
+            ruimte,
+            "detailsoort",
+            f"telt niet mee voor {Woningwaarderingstelselgroep.keuken.naam}",
         )
         return False
 
@@ -137,8 +140,11 @@ def _is_keuken(ruimte: EenhedenRuimte) -> bool:
     }:
         if not valide_aanrecht:
             warnings.warn(
-                f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een keuken, maar heeft geen aanrecht (of geen aanrecht met een lengte >={AANRECHT_MINIMALE_LENGTE_MM}mm) en mag daardoor niet gewaardeerd worden voor {Woningwaarderingstelselgroep.keuken.naam}.",
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een keuken, maar heeft geen aanrecht (of geen aanrecht met een lengte >={AANRECHT_MINIMALE_LENGTE_MM}mm) en mag daardoor niet gewaardeerd worden voor {Woningwaarderingstelselgroep.keuken.naam}",
                 UserWarning,
+            )
+            logger.info(
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}) telt niet mee voor {Woningwaarderingstelselgroep.keuken.naam}"
             )
             return False  # ruimte is een keuken maar heeft geen valide aanrecht en mag dus niet als keuken gewaardeerd worden
         return True  # ruimte is een keuken met een valide aanrecht
@@ -171,15 +177,21 @@ def _waardeer_aanrecht(
     for element in ruimte.bouwkundige_elementen or []:
         if not element.detail_soort:
             warnings.warn(
-                f"Bouwkundig element {element.id} heeft geen detailsoort en kan daardoor niet gewaardeerd worden.",
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}): bouwkundig element {element.id} heeft geen detailsoort en kan daardoor niet gewaardeerd worden",
                 UserWarning,
+            )
+            logger.info(
+                f"Ruimte '{ruimte.naam}' ({ruimte.id}): bouwkundig element {element.id} telt niet mee voor {Woningwaarderingstelselgroep.keuken.naam}"
             )
             continue
         if element.detail_soort == Bouwkundigelementdetailsoort.aanrecht:
             if not element.lengte:
                 warnings.warn(
-                    f"{Bouwkundigelementdetailsoort.aanrecht.naam} {element.id} heeft geen lengte en kan daardoor niet gewaardeerd worden.",
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): {Bouwkundigelementdetailsoort.aanrecht.naam} {element.id} heeft geen lengte en kan daardoor niet gewaardeerd worden",
                     UserWarning,
+                )
+                logger.info(
+                    f"Ruimte '{ruimte.naam}' ({ruimte.id}): {Bouwkundigelementdetailsoort.aanrecht.naam} {element.id} telt niet mee voor {Woningwaarderingstelselgroep.keuken.naam}"
                 )
                 continue
             aanrechten_met_lengte.append(element)
@@ -310,7 +322,7 @@ def _waardeer_extra_voorzieningen(
         )
 
         logger.info(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}): {count}x een '{installatiesoort.naam}' voor {Woningwaarderingstelselgroep.keuken.naam}."
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}): {count}x een '{installatiesoort.naam}' voor {Woningwaarderingstelselgroep.keuken.naam}"
         )
         yield extra_voorzieningen_criterium.met_onderliggend(
             id=f"extra_voorziening_{installatiesoort.name}",

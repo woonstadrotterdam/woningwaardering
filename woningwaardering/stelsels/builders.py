@@ -417,7 +417,7 @@ class WaarderingsgroepBuilder:
     def _id_prefix(self) -> str:
         if self.stelselgroep is None or self.stelselgroep.name is None:
             raise ValueError(
-                "De groep heeft geen stelselgroep met naam om de id-prefix uit af te leiden."
+                "De groep heeft geen stelselgroep met naam om de id-prefix uit af te leiden"
             )
         return self.stelselgroep.name
 

@@ -25,8 +25,8 @@ PUNTEN VOOR DE WOZ-WAARDE
 
 - UserWarning: Eenheid (None): 'energieprestaties' is None
 - UserWarning: Eenheid (None): 'monumenten' is niet gespecificeerd en de eenheid heeft geen BAG-identificatie om de monumentstatus mee op te halen. Specificeer 'monumenten', met een lege lijst als de eenheid geen monumentstatus heeft.
-- UserWarning: Eenheid (None) heeft geen pandsoort Eengezinswoning of Meergezinswoning en komt daarom niet in aanmerking voor waardering onder stelselgroep Energieprestatie.
-- UserWarning: Eenheid (None) kan niet gewaardeerd worden voor stelselgroep Keuken omdat er geen keuken is gevonden.
+- UserWarning: Eenheid (None) heeft geen pandsoort Eengezinswoning of Meergezinswoning en komt daarom niet in aanmerking voor waardering onder stelselgroep Energieprestatie
+- UserWarning: Eenheid (None) kan niet gewaardeerd worden voor stelselgroep Keuken omdat er geen keuken is gevonden
 
 ## Input
 

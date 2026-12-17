@@ -29,7 +29,7 @@ from woningwaardering.vera.referentiedata import (
 class PrijsopslagMonumenten(Stelselgroep):
     def __init__(
         self,
-        peildatum: date = date.today(),
+        peildatum: date | None = None,
     ) -> None:
         self.stelsel = Woningwaarderingstelsel.onzelfstandige_woonruimten
         self.stelselgroep = Woningwaarderingstelselgroep.prijsopslag_monumenten
@@ -68,7 +68,7 @@ class PrijsopslagMonumenten(Stelselgroep):
         woningwaardering_groep.opslagpercentage = opslagpercentage
 
         logger.info(
-            f"Eenheid ({eenheid.id}) krijgt in totaal {woningwaardering_groep.punten} punten voor {self.stelselgroep.naam}"
+            f"Eenheid ({eenheid.id}) krijgt in totaal {woningwaardering_groep.punten} punten en een opslagpercentage van {opslagpercentage:.0%} voor {self.stelselgroep.naam}"
         )
         return woningwaardering_groep
 

@@ -11,8 +11,11 @@ from woningwaardering.stelsels.stelselgroep import (
 from woningwaardering.stelsels.utils import (
     controleer_peildatum,
     normaliseer_ruimte_namen,
+    onthoud_classificaties,
+    onthoud_ontbrekende_velden,
     rond_af,
     rond_af_op_kwart,
+    verzamel_niet_meetellende_ruimten,
     waarschuw_dubbele_ids,
 )
 from woningwaardering.vera.bvg.generated import (
@@ -30,8 +33,7 @@ class Stelsel:
 
     Parameters:
         stelsel (WoningwaarderingstelselReferentiedata): Het stelsel dat wordt berekend.
-        peildatum (date, optional): De peildatum voor de waardering.
-            Standaard is de huidige datum.
+        peildatum (date | None, optional): De peildatum voor de waardering. Standaard de datum van vandaag, bepaald bij het aanmaken van het object.
         stelselgroepen (list[type[Stelselgroep]] | None, optional): De stelselgroepen die worden berekend.
     """
 
@@ -47,14 +49,14 @@ class Stelsel:
     def __init__(
         self,
         stelsel: WoningwaarderingstelselReferentiedata,
-        peildatum: date = date.today(),
+        peildatum: date | None = None,
         stelselgroepen: list[type[Stelselgroep]] | None = None,
     ) -> None:
         self.stelsel = stelsel
-        logger.info(f"Stelsel {stelsel.naam} wordt gebruikt.")
-        self.peildatum = peildatum
+        logger.info(f"Stelsel {stelsel.naam} wordt gebruikt")
+        self.peildatum = peildatum if peildatum is not None else date.today()
         self.stelselgroepen = [
-            stelselgroep(peildatum) for stelselgroep in stelselgroepen or []
+            stelselgroep(self.peildatum) for stelselgroep in stelselgroepen or []
         ]
         self.df_maximale_huur = pd.read_csv(
             str(
@@ -83,6 +85,15 @@ class Stelsel:
         normaliseer_ruimte_namen(eenheid)
         waarschuw_dubbele_ids(eenheid)
 
+        with onthoud_classificaties(), onthoud_ontbrekende_velden():
+            return self._waardeer(eenheid, negeer_stelselgroep=negeer_stelselgroep)
+
+    def _waardeer(
+        self,
+        eenheid: EenhedenEenheid,
+        *,
+        negeer_stelselgroep: WoningwaarderingstelselgroepReferentiedata | None,
+    ) -> WoningwaarderingResultatenWoningwaarderingResultaat:
         resultaat = WoningwaarderingResultatenWoningwaarderingResultaat()
         resultaat.stelsel = self.stelsel
 
@@ -95,7 +106,8 @@ class Stelsel:
             ):
                 continue
 
-            resultaat.groepen.append(stelselgroep.waardeer(eenheid, resultaat))
+            with verzamel_niet_meetellende_ruimten(eenheid):
+                resultaat.groepen.append(stelselgroep.waardeer(eenheid, resultaat))
 
         resultaat.punten = float(Stelsel.bereken_puntentotaal(resultaat))
 
