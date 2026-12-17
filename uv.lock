@@ -962,7 +962,7 @@ wheels = [
 
 [[package]]
 name = "monumenten"
-version = "3.0.1"
+version = "4.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiocache" },
@@ -973,9 +973,9 @@ dependencies = [
     { name = "tqdm" },
     { name = "truststore" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2d/2b/cdb1eed925f3b83303ac8e6a5c50fa5a59163e688516cf3234397d8adb4a/monumenten-3.0.1.tar.gz", hash = "sha256:1b4caeda75924a072164ec2457a5be580965de2122d2c06b5057b92893e96048", size = 224737, upload-time = "2026-12-17T10:32:35.796Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/aa/3f/bcf8719024bf4b4f1323b48914a0ce2713b769e2e5f81b8096779a1c0c5e/monumenten-4.0.0.tar.gz", hash = "sha256:55564cf11231fa995bfffbf22df94db5f13d7c34b75395554ab008b8ad55e278", size = 228248, upload-time = "2026-12-17T17:06:23.959Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/57/85/d1c5d98dce63b1f87daedfd46de828fa9cc289a9284bfd6e0e51255030e2/monumenten-3.0.1-py3-none-any.whl", hash = "sha256:15c4b4f3253fb5171a7b7e780754e9dbedc0f0ce9407d28d49a8f8c4400a7960", size = 50327, upload-time = "2026-12-17T10:32:34.457Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/cb/8d3d95c3e36ebe7bda0b0003bc0ef063076557091d98bc5d4f90500739d0/monumenten-4.0.0-py3-none-any.whl", hash = "sha256:ea04b382c48f4e61e0a16338d925ec799e82438347e0bbb40b9c127240c771c7", size = 51765, upload-time = "2026-12-17T17:06:22.373Z" },
 ]
 
 [[package]]
@@ -2275,7 +2275,7 @@ requires-dist = [
     { name = "jinja2", marker = "extra == 'dev'", specifier = ">=3.1" },
     { name = "libcst", marker = "extra == 'dev'", specifier = "==1.4" },
     { name = "loguru", specifier = ">=0.7" },
-    { name = "monumenten", marker = "extra == 'monumenten'", specifier = ">=3.0.1" },
+    { name = "monumenten", marker = "extra == 'monumenten'", specifier = ">=4.0.0" },
     { name = "pandas", specifier = ">=2.2" },
     { name = "pre-commit", marker = "extra == 'test'", specifier = ">=3.3" },
     { name = "pydantic", specifier = ">=2.10" },

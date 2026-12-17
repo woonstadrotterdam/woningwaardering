@@ -85,7 +85,7 @@ dev = [
     "tomli>=2.2",
 ]
 monumenten = [
-    "monumenten>=3.0.1"
+    "monumenten>=4.0.0"
 ]
 
 [tool.uv]
