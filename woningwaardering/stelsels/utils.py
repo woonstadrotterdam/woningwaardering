@@ -339,7 +339,7 @@ def vul_monumenten_aan(eenheid: EenhedenEenheid) -> EenhedenEenheid:
     niet_gespecificeerd = f"Eenheid ({eenheid.id}): 'monumenten' is niet gespecificeerd"
     specificeer = (
         "Specificeer 'monumenten', met een lege lijst als de eenheid geen "
-        "monumentstatus heeft."
+        "monumentstatus heeft"
     )
 
     try:
@@ -349,7 +349,7 @@ def vul_monumenten_aan(eenheid: EenhedenEenheid) -> EenhedenEenheid:
         warnings.warn(
             f"{niet_gespecificeerd} en de package 'monumenten' is niet geïnstalleerd. "
             f"{specificeer} Of installeer woningwaardering[monumenten]: dan haalt "
-            "woningwaardering de monumentstatus zelf op.",
+            "woningwaardering de monumentstatus zelf op",
             UserWarning,
         )
         return eenheid
