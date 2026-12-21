@@ -12,7 +12,7 @@ Geen waarderingen voor Oppervlakte van vertrekken.
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'Zolder1' (zolder1) is aangeleverd als Vertrek maar wordt gewaardeerd als Overige ruimten.
+- UserWarning: Ruimte 'Zolder1' (zolder1) is aangeleverd als Vertrek maar wordt gewaardeerd als Overige ruimten
 
 ## Input
 

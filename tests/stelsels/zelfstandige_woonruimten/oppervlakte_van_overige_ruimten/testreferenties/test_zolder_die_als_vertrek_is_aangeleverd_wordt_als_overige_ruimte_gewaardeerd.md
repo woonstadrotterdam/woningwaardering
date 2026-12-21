@@ -17,8 +17,8 @@ OPPERVLAKTE VAN OVERIGE RUIMTEN
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'Zolder' (zolder) is aangeleverd als Vertrek maar wordt gewaardeerd als Overige ruimten.
-- UserWarning: Ruimte 'Zolder' (zolder) is aangeleverd als Vertrek maar wordt gewaardeerd als Overige ruimten.
+- UserWarning: Ruimte 'Zolder' (zolder) is aangeleverd als Vertrek maar wordt gewaardeerd als Overige ruimten
+- UserWarning: Ruimte 'Zolder' (zolder) is aangeleverd als Vertrek maar wordt gewaardeerd als Overige ruimten
 
 ## Input
 

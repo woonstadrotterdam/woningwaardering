@@ -11,7 +11,7 @@ Geen waarderingen voor Gemeenschappelijke parkeerruimten.
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'Open parkeergarage niet specifieke plek' (open_parkeergarage_niet_specifieke_plek) heeft als ruimtedetailsoort Open parkeergarage niet specifieke plek (OPN). Gebruik Parkeerplek in inpandige afgesloten parkeergarage (PIP), Parkeerplek in uitpandige afgesloten parkeergarage (PUP), Parkeerplek buiten met dak behorend bij complex (PBD), Parkeerplek buiten behorend bij complex (PBC) of Carport (CAR) als detailsoort om in aanmerking te komen voor een waardering onder Gemeenschappelijke parkeerruimten.
+- UserWarning: Ruimte 'Open parkeergarage niet specifieke plek' (open_parkeergarage_niet_specifieke_plek) heeft als ruimtedetailsoort Open parkeergarage niet specifieke plek (OPN). Gebruik Parkeerplek in inpandige afgesloten parkeergarage (PIP), Parkeerplek in uitpandige afgesloten parkeergarage (PUP), Parkeerplek buiten met dak behorend bij complex (PBD), Parkeerplek buiten behorend bij complex (PBC) of Carport (CAR) als detailsoort om in aanmerking te komen voor een waardering onder Gemeenschappelijke parkeerruimten
 
 ## Input
 

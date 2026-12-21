@@ -38,7 +38,7 @@ class _EenhedenRuimte(BaseModel):
         if aantal_eenheden is not None:
             warnings.warn(
                 "`gedeeldMetAantalEenheden`/`gedeeld_met_aantal_eenheden` is deprecated. "
-                "Gebruik `gedeeldMetAantalAdressen`/`gedeeld_met_aantal_adressen`.",
+                "Gebruik `gedeeldMetAantalAdressen`/`gedeeld_met_aantal_adressen`",
                 DeprecationWarning,
             )
             if self.gedeeld_met_aantal_adressen is None:

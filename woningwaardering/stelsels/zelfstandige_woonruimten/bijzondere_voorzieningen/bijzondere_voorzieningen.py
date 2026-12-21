@@ -34,7 +34,7 @@ UITGESLOTEN_ZORGWONING_GRONDSLAG_CRITERIUM_IDS = [
 class BijzondereVoorzieningen(Stelselgroep):
     def __init__(
         self,
-        peildatum: date = date.today(),
+        peildatum: date | None = None,
     ) -> None:
         self.stelsel = Woningwaarderingstelsel.zelfstandige_woonruimten
         self.stelselgroep = Woningwaarderingstelselgroep.bijzondere_voorzieningen

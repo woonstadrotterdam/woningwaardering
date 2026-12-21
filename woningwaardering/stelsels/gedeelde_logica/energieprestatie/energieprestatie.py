@@ -114,7 +114,7 @@ def monument_correctie(
     correctie_punten = minimum_punten - Decimal(str(punten))
 
     logger.info(
-        f"Eenheid ({eenheid.id}) is een monument: waardering voor {Woningwaarderingstelselgroep.energieprestatie.naam} is minimaal {minimum_punten} punten."
+        f"Eenheid ({eenheid.id}) is een monument: waardering voor {Woningwaarderingstelselgroep.energieprestatie.naam} is minimaal {minimum_punten} punten"
     )
     return waarderingsgroep_builder.met_onderliggend(
         id="correctie_monument",
@@ -189,14 +189,14 @@ def energieprestatie_met_geldig_label(
 
     for idx, energieprestatie in enumerate(eenheid.energieprestaties or []):
         logger.debug(
-            f"Eenheid ({eenheid.id}): energieprestatie {idx + 1} van {aantal_energieprestaties} wordt gevalideerd."
+            f"Eenheid ({eenheid.id}): energieprestatie {idx + 1} van {aantal_energieprestaties} wordt gevalideerd"
         )
         ontbrekende_attributen = [
             naam for naam, check in vereiste_attributen if not check(energieprestatie)
         ]
         if ontbrekende_attributen:
             logger.debug(
-                f"Eenheid ({eenheid.id}) mist energieprestatie attributen: {', '.join(ontbrekende_attributen)}."
+                f"Eenheid ({eenheid.id}) mist energieprestatie attributen: {', '.join(ontbrekende_attributen)}"
             )
             continue
 
@@ -207,7 +207,7 @@ def energieprestatie_met_geldig_label(
             Energieprestatiesoort.voorlopig_energielabel,
         ):
             logger.debug(
-                f"Eenheid ({eenheid.id}): ongeldige energieprestatiesoort '{energieprestatie.soort}'."
+                f"Eenheid ({eenheid.id}): ongeldige energieprestatiesoort '{energieprestatie.soort}'"
             )
             continue
 
@@ -220,13 +220,13 @@ def energieprestatie_met_geldig_label(
             continue
         if not (begindatum <= peildatum < einddatum):
             logger.debug(
-                f"Eenheid ({eenheid.id}): peildatum {peildatum} valt buiten geldigheidsperiode van de energieprestatie."
+                f"Eenheid ({eenheid.id}): peildatum {peildatum} valt buiten geldigheidsperiode van de energieprestatie"
             )
             continue
 
         if energieprestatie.status != Energieprestatiestatus.definitief:
             logger.debug(
-                f"Eenheid ({eenheid.id}): energieprestatie status is niet definitief."
+                f"Eenheid ({eenheid.id}): energieprestatie status is niet definitief"
             )
             continue
 
@@ -235,7 +235,7 @@ def energieprestatie_met_geldig_label(
             and energieprestatie.soort != Energieprestatiesoort.energie_index
         ):
             logger.debug(
-                f"Eenheid ({eenheid.id}): energielabel in periode 2015-2021 is geen geldige energieprestatie voor de woningwaardering."
+                f"Eenheid ({eenheid.id}): energielabel in periode 2015-2021 is geen geldige energieprestatie voor de woningwaardering"
             )
             continue
 
@@ -244,13 +244,13 @@ def energieprestatie_met_geldig_label(
             and energieprestatie.label is None
         ):
             logger.debug(
-                f"Eenheid ({eenheid.id}): energieprestatie zonder label is onbruikbaar voor labelwaardering."
+                f"Eenheid ({eenheid.id}): energieprestatie zonder label is onbruikbaar voor labelwaardering"
             )
             continue
 
-        logger.info(f"Eenheid ({eenheid.id}): geldige energieprestatie gevonden.")
+        logger.debug(f"Eenheid ({eenheid.id}): geldige energieprestatie gevonden")
         logger.debug(
-            f"Energieprestatie: id={energieprestatie.id} soort={energieprestatie.soort.naam if energieprestatie.soort else None}"
+            f"Eenheid ({eenheid.id}): energieprestatie: id={energieprestatie.id} soort={energieprestatie.soort.naam if energieprestatie.soort else None}"
             f" status={energieprestatie.status.naam if energieprestatie.status else None}"
             f" label={energieprestatie.label.naam if energieprestatie.label else None}"
             f" waarde={energieprestatie.waarde} begindatum={energieprestatie.begindatum}"
@@ -258,5 +258,5 @@ def energieprestatie_met_geldig_label(
         )
         return energieprestatie
 
-    logger.info(f"Eenheid ({eenheid.id}): geen geldige energieprestatie gevonden.")
+    logger.info(f"Eenheid ({eenheid.id}): geen geldige energieprestatie gevonden")
     return None

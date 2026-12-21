@@ -42,14 +42,14 @@ class Stelselgroep(ABC):
     """Initialiseert een Stelselgroep.
 
     Args:
-        peildatum (date, optional): De peildatum voor de waardering.
+        peildatum (date | None, optional): De peildatum voor de waardering. Standaard de datum van vandaag, bepaald bij het aanmaken van het object.
     """
 
     def __init__(
         self,
-        peildatum: date = date.today(),
+        peildatum: date | None = None,
     ) -> None:
-        self.peildatum = peildatum
+        self.peildatum = peildatum if peildatum is not None else date.today()
 
     @abstractmethod
     def waardeer(

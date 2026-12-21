@@ -8,7 +8,7 @@ Geen waarderingen voor Sanitair.
 
 ## Waarschuwingen
 
-- UserWarning: Ruimte 'Toiletruimte' (toiletruimte): 0 wastafel(s) zijn minder dan het aantal ingebouwde kasten met wastafel (1). Een wastafel in een Ingebouwd kastje met in- of opgebouwde wastafel moet apart worden meegegeven.
+- UserWarning: Ruimte 'Toiletruimte' (toiletruimte): 0 wastafel(s) zijn minder dan het aantal ingebouwde kasten met wastafel (1). Een wastafel in een Ingebouwd kastje met in- of opgebouwde wastafel moet apart worden meegegeven
 
 ## Input
 

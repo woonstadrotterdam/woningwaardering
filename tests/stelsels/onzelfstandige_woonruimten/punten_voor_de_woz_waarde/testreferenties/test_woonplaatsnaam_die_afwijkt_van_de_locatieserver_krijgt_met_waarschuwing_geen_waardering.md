@@ -11,8 +11,8 @@ Geen waarderingen voor Punten voor de WOZ-waarde.
 
 ## Waarschuwingen
 
-- UserWarning: Woonplaats Amsterdam is gevonden voor adres 1013GS 22, terwijl woonplaats ROTTERDAM is opgegeven. Kan geen woonplaats bepalen voor de waardering.
-- UserWarning: Eenheid eenheid: Geen woonplaats gevonden voor adres id=None id_extern=None id_gegevensbeheerder=None id_organisatie=None id_administratie=None code=None soort=None adres=None huisletter=None huisnummer='22' huisnummer_toevoeging=None postcode='1013GS' straatnaam=None buurt=None gemeente=None geometrie=None land=None wijk=None woonplaats=EenhedenWoonplaats(id=None, id_extern=None, id_gegevensbeheerder=None, id_organisatie=None, id_administratie=None, code=None, naam='ROTTERDAM'). Kan punten voor de WOZ-waarde niet bepalen.
+- UserWarning: Woonplaats Amsterdam is gevonden voor adres 1013GS 22, terwijl woonplaats ROTTERDAM is opgegeven. Kan geen woonplaats bepalen voor de waardering
+- UserWarning: Eenheid (eenheid): geen woonplaats gevonden voor adres id=None id_extern=None id_gegevensbeheerder=None id_organisatie=None id_administratie=None code=None soort=None adres=None huisletter=None huisnummer='22' huisnummer_toevoeging=None postcode='1013GS' straatnaam=None buurt=None gemeente=None geometrie=None land=None wijk=None woonplaats=EenhedenWoonplaats(id=None, id_extern=None, id_gegevensbeheerder=None, id_organisatie=None, id_administratie=None, code=None, naam='ROTTERDAM'). Kan punten voor de WOZ-waarde niet bepalen
 
 ## Input
 
