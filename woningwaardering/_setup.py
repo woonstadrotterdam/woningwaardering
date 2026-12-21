@@ -62,8 +62,6 @@ def initialize() -> None:
     sys.excepthook = handle_unhandled_exception
     # Een `UserWarning` van woningwaardering zelf wordt een error. Een warning van
     # een andere package of van de applicatie volgt de filters van de applicatie.
-    # Het filter kijkt naar de module waar de warning bij hoort. Met `stacklevel`
-    # is dat de module van de aanroeper: die moet dan ook in woningwaardering zitten.
     warnings.filterwarnings(
         "error",
         category=UserWarning,

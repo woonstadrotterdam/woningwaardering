@@ -62,8 +62,6 @@ In stelselgroepen genereren we gebruikerswaarschuwingen met `warnings.warn()`, b
 warnings.warn("Dit is een warning", UserWarning)
 ```
 
-Het filter in `woningwaardering/_setup.py` maakt alleen een error van een `UserWarning` van een module van woningwaardering. Met een `stacklevel` hoort de warning bij de module van de aanroeper. Geef een `stacklevel` daarom alleen mee als elke aanroeper in woningwaardering zit, zoals bij `meld_ontbrekend_veld`. Anders wordt de warning geen error.
-
 Het gebruikersgedrag (`UserWarning` → standaard error, `simplefilter`, `DeprecationWarning`) staat in [Aan de slag](../aan-de-slag/index.md#warnings).
 
 Toont de warningfilter een warning, dan logt de package hem met `logger.warning()` als logging aanstaat. Python toont hem dan ook op de standaardfoutuitvoer (_stderr_), ook als logging uitstaat.
