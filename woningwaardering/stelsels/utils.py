@@ -1,6 +1,8 @@
 import asyncio
+import threading
 import warnings
-from collections.abc import Iterator
+from collections.abc import Callable, Coroutine, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import date
@@ -419,6 +421,28 @@ def vul_monumenten_aan(eenheid: EenhedenEenheid) -> EenhedenEenheid:
     return eenheid
 
 
+def _draai(coroutinefunctie: Callable[[], Coroutine[Any, Any, Any]]) -> Any:
+    """Draait een coroutine, ook als de aanroeper al een event loop heeft.
+
+    `asyncio.run` geeft een `RuntimeError` als in deze thread al een event loop
+    draait, bijvoorbeeld in een async webserver of een notebook. Dan draait de
+    coroutine in een aparte thread.
+    """
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coroutinefunctie())
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        return executor.submit(asyncio.run, coroutinefunctie()).result()
+
+
+# `warnings.catch_warnings` bewaart en herstelt de globale warning-filters. Lopen
+# twee blokken in verschillende threads door elkaar, dan herstelt het laatste blok
+# de filters van het eerste, en blijft de filter "always" voor de rest van het
+# proces staan. De lock laat steeds één thread de package monumenten aanroepen.
+_monumenten_lock = threading.Lock()
+
+
 def _haal_monumentstatus_op(
     monumenten_client: Any, bag_identificatie: str
 ) -> tuple[list[dict[str, Any]] | None, list[str]]:
@@ -445,10 +469,10 @@ def _haal_monumentstatus_op(
     # warning een error. Deze functie vangt de warnings daarom op en geeft hun
     # tekst terug. Andere categorieën, zoals een `DeprecationWarning` van een
     # dependency, zeggen niets over de monumentstatus.
-    with warnings.catch_warnings(record=True) as opgevangen:
+    with _monumenten_lock, warnings.catch_warnings(record=True) as opgevangen:
         warnings.simplefilter("always")
         try:
-            antwoord = asyncio.run(_verwerk())
+            antwoord = _draai(_verwerk)
         except Exception as fout:
             return None, [f"de aanroep mislukte: {fout}"]
 

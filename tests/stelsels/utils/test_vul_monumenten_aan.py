@@ -1,4 +1,6 @@
+import asyncio
 import sys
+import threading
 import warnings
 from types import SimpleNamespace
 from typing import Any
@@ -347,3 +349,69 @@ def test_eenheid_na_mislukte_aanroep_heeft_geen_monumenten(
         eenheid = vul_monumenten_aan(_eenheid())
 
     assert eenheid.monumenten == []
+
+
+def test_monumentstatus_wordt_opgehaald_binnen_een_draaiende_event_loop(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Ook als de aanroeper al een event loop heeft, zoals een async webserver, haalt woningwaardering de monumentstatus op."""
+    rijksmonument = {"code": "RIJ", "naam": "Rijksmonument", "bron": ["RCE"]}
+    _vervang_monumenten(monkeypatch, _ClientMetAntwoord, {BAG_ID: [rijksmonument]})
+
+    async def _waardeer() -> EenhedenEenheid:
+        return vul_monumenten_aan(_eenheid())
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        eenheid = asyncio.run(_waardeer())
+
+    assert [monument.code for monument in eenheid.monumenten or []] == [
+        Eenheidmonument.rijksmonument.code
+    ]
+
+
+# Threads
+
+
+def test_waarderingen_in_twee_threads_laten_de_warning_filters_heel(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Twee threads die tegelijk de monumentstatus ophalen, laten de globale warning-filters heel."""
+    eerste_binnen = threading.Event()
+    tweede_binnen = threading.Event()
+    eerste_klaar = threading.Event()
+
+    class _ClientInTweeThreads(_ClientMetAntwoord):
+        """Laat de eerste thread wachten tot de tweede ook de package aanroept."""
+
+        async def process_from_list(
+            self, ids: list[str], to_vera: bool
+        ) -> dict[str, Any]:
+            if threading.current_thread().name == "eerste":
+                eerste_binnen.set()
+                tweede_binnen.wait(timeout=0.5)
+            else:
+                tweede_binnen.set()
+                eerste_klaar.wait(timeout=0.5)
+            return {BAG_ID: []}
+
+    _vervang_monumenten(monkeypatch, _ClientInTweeThreads)
+    filters_ervoor = list(warnings.filters)
+    showwarning_ervoor = warnings.showwarning
+
+    def _eerste() -> None:
+        vul_monumenten_aan(_eenheid())
+        eerste_klaar.set()
+
+    eerste = threading.Thread(target=_eerste, name="eerste")
+    tweede = threading.Thread(target=lambda: vul_monumenten_aan(_eenheid()))
+    eerste.start()
+    eerste_binnen.wait(timeout=1)
+    tweede.start()
+    eerste.join()
+    tweede.join()
+
+    # Zonder lock herstelt de tweede thread de filters van de eerste: dan blijft
+    # de filter "always" staan en verdwijnen alle volgende warnings.
+    assert warnings.filters == filters_ervoor
+    assert warnings.showwarning is showwarning_ervoor
