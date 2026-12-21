@@ -1,7 +1,7 @@
 import asyncio
 import threading
 import warnings
-from collections.abc import Callable, Coroutine, Iterator
+from collections.abc import Coroutine, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -421,19 +421,27 @@ def vul_monumenten_aan(eenheid: EenhedenEenheid) -> EenhedenEenheid:
     return eenheid
 
 
-def _draai(coroutinefunctie: Callable[[], Coroutine[Any, Any, Any]]) -> Any:
-    """Draait een coroutine, ook als de aanroeper al een event loop heeft.
+def _draai_coroutine(coroutine: Coroutine[Any, Any, Any]) -> Any:
+    """Draait een coroutine zoals `asyncio.run`, ook als de aanroeper al een event
+    loop heeft.
 
     `asyncio.run` geeft een `RuntimeError` als in deze thread al een event loop
     draait, bijvoorbeeld in een async webserver of een notebook. Dan draait de
-    coroutine in een aparte thread.
+    coroutine in een aparte thread. De event loop van de aanroeper wacht tot de
+    coroutine klaar is.
+
+    Args:
+        coroutine (Coroutine[Any, Any, Any]): De coroutine die moet draaien
+
+    Returns:
+        Any: Het resultaat van de coroutine
     """
     try:
         asyncio.get_running_loop()
     except RuntimeError:
-        return asyncio.run(coroutinefunctie())
+        return asyncio.run(coroutine)
     with ThreadPoolExecutor(max_workers=1) as executor:
-        return executor.submit(asyncio.run, coroutinefunctie()).result()
+        return executor.submit(asyncio.run, coroutine).result()
 
 
 # `warnings.catch_warnings` bewaart en herstelt de globale warning-filters. Lopen
@@ -472,7 +480,7 @@ def _haal_monumentstatus_op(
     with _monumenten_lock, warnings.catch_warnings(record=True) as opgevangen:
         warnings.simplefilter("always")
         try:
-            antwoord = _draai(_verwerk)
+            antwoord = _draai_coroutine(_verwerk())
         except Exception as fout:
             return None, [f"de aanroep mislukte: {fout}"]
 
