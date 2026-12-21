@@ -716,8 +716,8 @@ def _classificeer_ruimte(
         ):
             logger.debug(
                 f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een "
-                f"{Ruimtedetailsoort.vliering.naam} zonder trap of vlizotrap: Ruimte "
-                "wordt niet gewaardeerd."
+                f"{Ruimtedetailsoort.vliering.naam} zonder trap of vlizotrap en "
+                "wordt niet gewaardeerd"
             )
             return None
 
