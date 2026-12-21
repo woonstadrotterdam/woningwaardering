@@ -1,10 +1,14 @@
 import warnings
+from datetime import date
 
 import pytest
 
+from tests.input import meergezinswoning_van_71_m2, ruimte
+from woningwaardering.stelsels import ZelfstandigeWoonruimten
 from woningwaardering.stelsels.utils import classificeer_ruimte
 from woningwaardering.vera.bvg.generated import (
     BouwkundigElementenBouwkundigElement,
+    EenhedenEenheid,
     EenhedenRuimte,
     Referentiedata,
 )
@@ -342,3 +346,59 @@ def test_classificeer_ruimte_balkon_als_vertrek_is_buitenruimte_met_warning():
         Ruimtesoort.vertrek, Ruimtedetailsoort.balkon, 6, naam="Balkon"
     )
     assert classificeer(ruimte, verwacht_soort_warning=True) == Ruimtesoort.buitenruimte
+
+
+def _soort_warnings_per_woningwaardering(
+    stelsel: ZelfstandigeWoonruimten, eenheid: EenhedenEenheid
+) -> list[str]:
+    """Waardeer de eenheid en geef de soort-mismatch-warnings van die woningwaardering."""
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", UserWarning)
+        stelsel.waardeer(eenheid)
+    return [str(w.message) for w in caught if "aangeleverd als" in str(w.message)]
+
+
+def test_binnen_een_woningwaardering_classificeert_de_package_een_ruimte_een_keer(
+    peildatum: date,
+) -> None:
+    """Binnen één woningwaardering geeft de classificatie van een ruimte haar warning één keer.
+
+    Ook met de filter `always`, terwijl meerdere stelselgroepen de ruimte classificeren.
+    """
+    eenheid = meergezinswoning_van_71_m2(bouwjaar=2000)
+    # Een balkon dat als vertrek is aangeleverd, geeft een soort-mismatch-warning.
+    eenheid.ruimten = [
+        *(eenheid.ruimten or []),
+        ruimte(Ruimtedetailsoort.balkon, naam="Balkon2", soort=Ruimtesoort.vertrek),
+    ]
+
+    meldingen = _soort_warnings_per_woningwaardering(
+        ZelfstandigeWoonruimten(peildatum=peildatum), eenheid
+    )
+
+    assert meldingen == [
+        "Ruimte 'Balkon2' (balkon2) is aangeleverd als Vertrek maar wordt "
+        "gewaardeerd als Buitenruimte"
+    ]
+
+
+def test_een_nieuwe_woningwaardering_classificeert_de_ruimte_opnieuw(
+    peildatum: date,
+) -> None:
+    """Een tweede woningwaardering van dezelfde eenheid gebruikt de classificatie van de eerste niet."""
+    stelsel = ZelfstandigeWoonruimten(peildatum=peildatum)
+    eenheid = meergezinswoning_van_71_m2(bouwjaar=2000)
+    balkon = ruimte(Ruimtedetailsoort.balkon, naam="Balkon2")
+    eenheid.ruimten = [*(eenheid.ruimten or []), balkon]
+
+    eerste = _soort_warnings_per_woningwaardering(stelsel, eenheid)
+    # Na de eerste woningwaardering verandert de input: het balkon is nu als vertrek
+    # aangeleverd. Alleen een nieuwe classificatie ziet dat.
+    balkon.soort = Ruimtesoort.vertrek
+    tweede = _soort_warnings_per_woningwaardering(stelsel, eenheid)
+
+    assert eerste == []
+    assert tweede == [
+        "Ruimte 'Balkon2' (balkon2) is aangeleverd als Vertrek maar wordt "
+        "gewaardeerd als Buitenruimte"
+    ]

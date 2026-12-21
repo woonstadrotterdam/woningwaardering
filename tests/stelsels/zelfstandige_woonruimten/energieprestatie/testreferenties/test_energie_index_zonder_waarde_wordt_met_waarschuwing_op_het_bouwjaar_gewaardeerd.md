@@ -16,7 +16,7 @@ ENERGIEPRESTATIE
 
 ## Waarschuwingen
 
-- UserWarning: Eenheid (eenheid): energie-index mist waarde en kan daarom niet worden gewaardeerd onder stelselgroep Energieprestatie.
+- UserWarning: Eenheid (eenheid): energie-index mist waarde en kan daarom niet worden gewaardeerd onder stelselgroep Energieprestatie
 
 ## Input
 

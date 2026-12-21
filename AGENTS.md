@@ -109,7 +109,7 @@ Single-context: `GLOSSARY.md` + `docs/adr/` in de repo-root. See `docs/agents/do
 - Leg implementatiekeuzes rond beleidsboekregels vast in `docs/implementatietoelichtingen/` waar [`docs/implementatietoelichtingen/index.md`](docs/implementatietoelichtingen/index.md) een doorhaling of note verwacht.
 - Leg ontwikkelaarsafspraken vast in `docs/voor-ontwikkelaars/`.
 - Schrijf eigen tekst (issues, PR's, docs, notes in de implementatietoelichtingen, codecommentaar) volgens ASD-STE100 Simplified Technical English; in Nederlandse tekst gelden de schrijfregels, niet de woordenlijst: korte zinnen, actieve vorm, één woord, één betekenis. Voor een domeinterm is dat woord de term uit `GLOSSARY.md`. Citaten uit wettekst en beleidsboek blijven letterlijk. Pas bestaande tekst alleen aan als je hem toch wijzigt.
-- Houd documentatie kort en verwijs naar bestaande bronnen in plaats van dezelfde uitleg op meerdere plekken te dupliceren.
+- Houd documentatie kort en verwijs naar bestaande bronnen in plaats van dezelfde uitleg op meerdere plekken te dupliceren. Voor codecommentaar geldt [`CODING_STANDARDS.md`](CODING_STANDARDS.md#comments).
 - Werk `GLOSSARY.md` alleen bij wanneer een domeinterm duurzaam verduidelijkt is. Neem alleen termen op die betekenisvol zijn voor domeinexperts of terugkerend nodig zijn om code en documentatie te begrijpen; houd definities op één à twee zinnen, zonder implementatiedetails (die horen in `docs/voor-ontwikkelaars/` of codecommentaar).
 
 ## Domeinregels

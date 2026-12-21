@@ -21,8 +21,8 @@ def setup_timezone() -> None:
     timezone = os.environ.get("TZ")
 
     if timezone is None:
-        logger.info('Geen environment variable "TZ" gevonden')
-        logger.info(f"Tijdzone wordt ingesteld op {default_timezone}")
+        logger.debug('Geen environment variable "TZ" gevonden')
+        logger.debug(f"Tijdzone wordt ingesteld op {default_timezone}")
         os.environ["TZ"] = default_timezone
         time.tzset()
     else:
@@ -32,9 +32,9 @@ def setup_timezone() -> None:
 def setup_locale() -> None:
     try:
         locale.setlocale(locale.LC_ALL, "nl_NL.UTF-8")
-        logger.info(f"Locale set to: {locale.getlocale()}")
+        logger.debug(f"Locale ingesteld op: {locale.getlocale()}")
     except locale.Error as e:
-        logger.error(f"Failed to set locale: {e}")
+        logger.warning(f"Locale kon niet worden ingesteld: {e}")
 
 
 def handle_unhandled_exception(
@@ -62,8 +62,8 @@ def initialize() -> None:
     sys.excepthook = handle_unhandled_exception
     # Een `UserWarning` van woningwaardering zelf wordt een error. Een warning van
     # een andere package of van de applicatie volgt de filters van de applicatie.
-    # Het filter kijkt naar de module die `warnings.warn` aanroept. Geef daarom
-    # geen `stacklevel` mee: dan hoort de warning bij de module van de aanroeper.
+    # Het filter kijkt naar de module waar de warning bij hoort. Met `stacklevel`
+    # is dat de module van de aanroeper: die moet dan ook in woningwaardering zitten.
     warnings.filterwarnings(
         "error",
         category=UserWarning,

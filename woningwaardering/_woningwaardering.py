@@ -20,8 +20,7 @@ class Woningwaardering:
     """Initialiseert een Woningwaardering object dat automatisch het juiste stelsel detecteert.
 
     Parameters:
-        peildatum (date, optional): De peildatum voor de waardering.
-            Standaard is de huidige datum.
+        peildatum (date | None, optional): De peildatum voor de waardering. Standaard de datum van vandaag, bepaald bij het aanmaken van het object.
 
     Attributes:
         peildatum (date): De peildatum voor de waardering.
@@ -37,8 +36,8 @@ class Woningwaardering:
         controleer_peildatum(value)
         self._peildatum = value
 
-    def __init__(self, peildatum: date = date.today()) -> None:
-        self.peildatum = peildatum
+    def __init__(self, peildatum: date | None = None) -> None:
+        self.peildatum = peildatum if peildatum is not None else date.today()
 
     def waardeer(
         self,
@@ -60,14 +59,14 @@ class Woningwaardering:
             or eenheid.woningwaarderingstelsel is None
         ):
             raise ValueError(
-                f"Eenheid ({eenheid.id}): woningwaarderingstelsel-attribuut ontbreekt in het inputmodel."
+                f"Eenheid ({eenheid.id}): woningwaarderingstelsel-attribuut ontbreekt in het inputmodel"
             )
         elif eenheid.woningwaarderingstelsel not in [
             Woningwaarderingstelsel.zelfstandige_woonruimten,
             Woningwaarderingstelsel.onzelfstandige_woonruimten,
         ]:
             raise ValueError(
-                f"Eenheid ({eenheid.id}): ongeldig woningwaarderingsstelsel-attribuut: {eenheid.woningwaarderingstelsel}. Code moet één van {Woningwaarderingstelsel.zelfstandige_woonruimten} of {Woningwaarderingstelsel.onzelfstandige_woonruimten} zijn."
+                f"Eenheid ({eenheid.id}): ongeldig woningwaarderingstelsel-attribuut: {eenheid.woningwaarderingstelsel}. Code moet één van {Woningwaarderingstelsel.zelfstandige_woonruimten} of {Woningwaarderingstelsel.onzelfstandige_woonruimten} zijn"
             )
         elif (
             eenheid.woningwaarderingstelsel

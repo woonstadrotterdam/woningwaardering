@@ -14,7 +14,7 @@ KEUKEN
 
 ## Waarschuwingen
 
-- UserWarning: Bouwkundig element aanrecht_2 heeft geen detailsoort en kan daardoor niet gewaardeerd worden.
+- UserWarning: Ruimte 'Keuken' (keuken): bouwkundig element aanrecht_2 heeft geen detailsoort en kan daardoor niet gewaardeerd worden
 
 ## Input
 

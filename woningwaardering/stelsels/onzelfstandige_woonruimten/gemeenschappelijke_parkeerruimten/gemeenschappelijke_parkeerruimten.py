@@ -22,7 +22,7 @@ from woningwaardering.vera.referentiedata import (
 class GemeenschappelijkeParkeerruimten(Stelselgroep):
     def __init__(
         self,
-        peildatum: date = date.today(),
+        peildatum: date | None = None,
     ) -> None:
         self.stelsel = Woningwaarderingstelsel.onzelfstandige_woonruimten
         self.stelselgroep = Woningwaarderingstelselgroep.gemeenschappelijke_parkeerruimten  # verkeerde parent, zie https://github.com/Aedes-datastandaarden/vera-referentiedata/issues/151
@@ -43,6 +43,9 @@ class GemeenschappelijkeParkeerruimten(Stelselgroep):
 
         if not eenheid.ruimten:
             warnings.warn(f"Eenheid ({eenheid.id}): geen ruimten gevonden")
+            logger.info(
+                f"Eenheid ({eenheid.id}) krijgt geen punten voor {self.stelselgroep.naam}"
+            )
             return waarderingsgroep_builder.build()
 
         for ruimte in eenheid.ruimten:
