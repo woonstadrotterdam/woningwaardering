@@ -323,24 +323,32 @@ def vul_monumenten_aan(eenheid: EenhedenEenheid) -> EenhedenEenheid:
     Is `monumenten` gespecificeerd, dan verandert de functie niets. Anders haalt de
     functie de monumentstatus op met de optionele package monumenten. Blijft de
     monumentstatus onbekend, dan volgt één `UserWarning` en krijgt de eenheid een
-    lege lijst. Na de eerste aanroep is `monumenten` dus altijd een lijst, en roept
+    lege lijst. Geeft de package monumenten een lijst met een warning, dan is de
+    lijst mogelijk onvolledig: dan volgt één `UserWarning` en krijgt de eenheid die
+    lijst.
+
+    De eenheid krijgt de lijst pas na de warning. Maakt de standaardfilter van de
+    warning een error, dan blijft `monumenten` dus `None`, en waarschuwt
+    woningwaardering bij een volgende waardering opnieuw. Laat de gebruiker
+    warnings toe, dan is `monumenten` na de eerste aanroep een lijst, en roept
     woningwaardering de package monumenten één keer per eenheid aan.
 
     Args:
         eenheid (EenhedenEenheid): De eenheid waarvoor de functie de monumentstatus bepaalt
 
     Returns:
-        EenhedenEenheid: De eenheid met een lijst in `monumenten`
+        EenhedenEenheid: De eenheid, met een lijst in `monumenten` als geen warning
+            een error werd
     """
     if eenheid.monumenten is not None:
         return eenheid
 
-    eenheid.monumenten = []
     niet_gespecificeerd = f"Eenheid ({eenheid.id}): 'monumenten' is niet gespecificeerd"
     specificeer = (
         "Specificeer 'monumenten', met een lege lijst als de eenheid geen "
         "monumentstatus heeft"
     )
+    opslag_kan_ontbreken = "Een opslag voor een monument kan daardoor ontbreken."
 
     try:
         # Inline: monumenten is een optionele dependency (woningwaardering[monumenten]).
@@ -352,6 +360,7 @@ def vul_monumenten_aan(eenheid: EenhedenEenheid) -> EenhedenEenheid:
             "woningwaardering de monumentstatus zelf op",
             UserWarning,
         )
+        eenheid.monumenten = []
         return eenheid
 
     bag_identificatie = (
@@ -365,48 +374,66 @@ def vul_monumenten_aan(eenheid: EenhedenEenheid) -> EenhedenEenheid:
             f"monumentstatus mee op te halen. {specificeer}",
             UserWarning,
         )
+        eenheid.monumenten = []
         return eenheid
 
     logger.debug(
         f"Eenheid ({eenheid.id}): woningwaardering haalt de monumentstatus op met de "
         f"package 'monumenten' voor BAG-identificatie {bag_identificatie}"
     )
-    monumenten = _haal_monumentstatus_op(MonumentenClient, bag_identificatie)
-    if isinstance(monumenten, str):
+    monumenten, meldingen = _haal_monumentstatus_op(MonumentenClient, bag_identificatie)
+    if monumenten is None:
+        reden = (
+            "; ".join(meldingen)
+            or "de package gaf geen antwoord voor deze BAG-identificatie"
+        )
         warnings.warn(
             f"{niet_gespecificeerd} en de package 'monumenten' kon de monumentstatus "
-            f"niet bepalen: {monumenten}. Woningwaardering waardeert de eenheid zonder "
-            "monumentstatus. Een opslag voor een monument kan daardoor ontbreken. "
-            f"{specificeer}",
+            f"niet bepalen: {reden}. Woningwaardering waardeert de eenheid zonder "
+            f"monumentstatus. {opslag_kan_ontbreken} {specificeer}",
             UserWarning,
         )
+        eenheid.monumenten = []
         return eenheid
 
-    eenheid.monumenten = [
+    opgehaalde_monumenten: list[Referentiedata] = [
         EenheidmonumentReferentiedata(code=monument["code"], naam=monument["naam"])
         for monument in monumenten
         if monument["code"] != Eenheidmonument.rijksmonument.code
-        or "RCE" in (monument.get("bron") or "")
+        or "RCE" in (monument.get("bron") or [])
     ]
+    if meldingen:
+        # Bijvoorbeeld de `GeenAdrespuntWarning`: zonder adrespunt in de BAG
+        # controleert de package monumenten alleen het rijksmonument.
+        warnings.warn(
+            f"{niet_gespecificeerd} en de monumentstatus van de package 'monumenten' "
+            f"is mogelijk onvolledig: {'; '.join(meldingen)}. {opslag_kan_ontbreken} "
+            f"{specificeer}",
+            UserWarning,
+        )
+    eenheid.monumenten = opgehaalde_monumenten
     logger.info(
         f"Eenheid ({eenheid.id}): monumentstatus opgehaald: "
-        f"{', '.join(monument.naam or '' for monument in eenheid.monumenten) or 'geen'}"
+        f"{', '.join(monument.naam or '' for monument in opgehaalde_monumenten) or 'geen'}"
     )
     return eenheid
 
 
 def _haal_monumentstatus_op(
     monumenten_client: Any, bag_identificatie: str
-) -> list[dict[str, Any]] | str:
-    """Geeft de monumenten van een verblijfsobject, of de reden waarom de package
-    monumenten de monumentstatus niet kon bepalen.
+) -> tuple[list[dict[str, Any]] | None, list[str]]:
+    """Geeft de monumenten van een verblijfsobject en de meldingen van de package
+    monumenten.
 
     Args:
         monumenten_client (Any): De class `MonumentenClient` van de package monumenten
         bag_identificatie (str): De BAG-identificatie van het verblijfsobject
 
     Returns:
-        list[dict[str, Any]] | str: De monumenten in VERA-vorm, of de reden
+        tuple[list[dict[str, Any]] | None, list[str]]: De monumenten in VERA-vorm, of
+            `None` als de package monumenten de monumentstatus niet kon bepalen. En de
+            tekst van elke `UserWarning` van de package, of de reden van een mislukte
+            aanroep
     """
 
     async def _verwerk() -> Any:
@@ -416,22 +443,22 @@ def _haal_monumentstatus_op(
     # De package monumenten geeft zelf een `UserWarning`, bijvoorbeeld als een bron
     # geen antwoord gaf. Met de standaardfilter van woningwaardering wordt die
     # warning een error. Deze functie vangt de warnings daarom op en geeft hun
-    # tekst als reden.
-    with warnings.catch_warnings(record=True) as meldingen:
+    # tekst terug. Andere categorieën, zoals een `DeprecationWarning` van een
+    # dependency, zeggen niets over de monumentstatus.
+    with warnings.catch_warnings(record=True) as opgevangen:
         warnings.simplefilter("always")
         try:
             antwoord = asyncio.run(_verwerk())
         except Exception as fout:
-            return f"de aanroep mislukte: {fout}"
+            return None, [f"de aanroep mislukte: {fout}"]
 
+    meldingen = [
+        str(melding.message)
+        for melding in opgevangen
+        if issubclass(melding.category, UserWarning)
+    ]
     # De package monumenten geeft `None` als een bron geen antwoord gaf.
-    monumenten: list[dict[str, Any]] | None = antwoord.get(bag_identificatie)
-    if monumenten is None:
-        return (
-            "; ".join(str(melding.message) for melding in meldingen)
-            or "de package gaf geen antwoord voor deze BAG-identificatie"
-        )
-    return monumenten
+    return antwoord.get(bag_identificatie), meldingen
 
 
 def weergavenaam(ruimte: EenhedenRuimte) -> str:

@@ -15,6 +15,7 @@ from woningwaardering.vera.referentiedata import Eenheidmonument
 BAG_ID = "0599010000000001"
 NIET_GESPECIFICEERD = "'monumenten' is niet gespecificeerd"
 ONBEPAALD = "kon de monumentstatus niet bepalen"
+ONVOLLEDIG = "is mogelijk onvolledig"
 AANROEP_MISLUKT = "de aanroep mislukte"
 
 
@@ -36,7 +37,7 @@ class _ClientMetAntwoord:
 
 
 class _ClientMetWaarschuwing(_ClientMetAntwoord):
-    """Geeft `None` en een `UserWarning`, zoals de package monumenten bij een bron zonder antwoord."""
+    """Geeft het antwoord en een `UserWarning`, zoals de package monumenten bij een bron zonder antwoord."""
 
     async def process_from_list(self, ids: list[str], to_vera: bool) -> dict[str, Any]:
         warnings.warn("De RCE gaf geen antwoord", UserWarning)
@@ -199,8 +200,8 @@ def test_rijksmonument_telt_alleen_met_de_rce_als_bron(
         {
             BAG_ID: [
                 # Alleen het Kadaster noemt dit rijksmonument. De package
-                # monumenten geeft `bron` als string, bijvoorbeeld "RCE, Kadaster".
-                {"code": "RIJ", "naam": "Rijksmonument", "bron": "Kadaster"},
+                # monumenten geeft `bron` als lijst, bijvoorbeeld ["RCE", "Kadaster"].
+                {"code": "RIJ", "naam": "Rijksmonument", "bron": ["Kadaster"]},
                 {"code": "GEM", "naam": "Gemeentelijk monument"},
             ]
         },
@@ -209,6 +210,26 @@ def test_rijksmonument_telt_alleen_met_de_rce_als_bron(
     eenheid = vul_monumenten_aan(_eenheid())
 
     assert [monument.code for monument in eenheid.monumenten or []] == ["GEM"]
+
+
+def test_warning_van_de_package_monumenten_bij_een_lijst_volgt_als_onvolledige_monumentstatus(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Geeft de package monumenten een lijst en een warning, dan volgt één waarschuwing en krijgt de eenheid de lijst."""
+    # Zoals de `GeenAdrespuntWarning`: zonder adrespunt in de BAG kan een
+    # gemeentelijk monument ontbreken in de lijst.
+    _vervang_monumenten(
+        monkeypatch,
+        _ClientMetWaarschuwing,
+        {BAG_ID: [{"code": "RIJ", "naam": "Rijksmonument", "bron": ["RCE"]}]},
+    )
+
+    with pytest.warns(UserWarning, match=ONVOLLEDIG) as waarschuwingen:
+        eenheid = vul_monumenten_aan(_eenheid())
+
+    assert len(waarschuwingen) == 1
+    assert "De RCE gaf geen antwoord" in str(waarschuwingen[0].message)
+    assert [monument.code for monument in eenheid.monumenten or []] == ["RIJ"]
 
 
 # Monumentstatus onbepaald
@@ -252,6 +273,23 @@ def test_onbepaalde_monumentstatus_is_een_error_met_de_standaardfilter(
 
     assert ONBEPAALD in str(error.value)
     assert AANROEP_MISLUKT not in str(error.value)
+
+
+def test_na_een_error_waarschuwt_een_volgende_waardering_opnieuw(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Na een error blijft `monumenten` leeg (`None`), zodat een volgende waardering opnieuw waarschuwt."""
+    # Een lege lijst betekent "geen monument" en zou de waarschuwing verbergen.
+    _vervang_monumenten(monkeypatch, _ClientMetAntwoord, {BAG_ID: None})
+    eenheid = _eenheid()
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        for _ in range(2):
+            with pytest.raises(UserWarning, match=ONBEPAALD):
+                vul_monumenten_aan(eenheid)
+
+    assert eenheid.monumenten is None
 
 
 def test_warning_van_de_package_monumenten_staat_in_de_eigen_warning(
