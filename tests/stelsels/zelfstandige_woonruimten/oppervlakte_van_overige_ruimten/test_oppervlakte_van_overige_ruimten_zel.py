@@ -395,6 +395,92 @@ def test_zoldervertrek_kleiner_dan_4m2_wordt_als_overige_ruimte_gewaardeerd(
     vergelijk_met_testreferentie(eenheid, groep)
 
 
+# Vliering
+
+
+def test_vliering_met_vlizotrap_krijgt_5_punten_aftrek(
+    oppervlakte_van_overige_ruimten, vergelijk_met_testreferentie
+):
+    """Een vliering die alleen via een vlizotrap bereikbaar is, krijgt als overige ruimte 5 punten aftrek.
+
+    Bron:
+    - implementatietoelichting zelfstandige woonruimten, 2.2.2.3
+    - wettekst, Bijlage I onder A, toelichting rubriek 2
+    """
+    eenheid = EenhedenEenheid(
+        ruimten=[
+            # Een vlizotrap is geen vaste trap (implementatietoelichting 2.2.2.3).
+            ruimte(
+                Ruimtedetailsoort.vliering,
+                elementen=[element(Bouwkundigelementdetailsoort.vlizotrap)],
+            )
+        ]
+    )
+
+    groep = oppervlakte_van_overige_ruimten.waardeer(eenheid)
+
+    assert aantal_per_naam(groep) == {
+        "Subtotaal": 10.0,
+        Ruimtedetailsoort.vliering.naam: 10.0,
+    }
+    assert punten_per_naam(groep) == {
+        "Subtotaal": 7.5,
+        "Correctie: zolder zonder vaste trap": -5.0,
+    }
+    assert groep.punten == 2.5
+    vergelijk_met_testreferentie(eenheid, groep)
+
+
+def test_vliering_met_trap_wordt_als_overige_ruimte_gewaardeerd(
+    oppervlakte_van_overige_ruimten, vergelijk_met_testreferentie
+):
+    """Een vliering met een trap wordt zonder aftrek als overige ruimte gewaardeerd.
+
+    Bron:
+    - implementatietoelichting zelfstandige woonruimten, 2.2.2.3
+    - wettekst, Bijlage I onder A, toelichting rubriek 2
+    """
+    eenheid = EenhedenEenheid(
+        ruimten=[
+            # Met een trap heeft de vliering een vaste trap: geen aftrek.
+            ruimte(
+                Ruimtedetailsoort.vliering,
+                elementen=[element(Bouwkundigelementdetailsoort.trap)],
+            )
+        ]
+    )
+
+    groep = oppervlakte_van_overige_ruimten.waardeer(eenheid)
+
+    assert aantal_per_naam(groep) == {Ruimtedetailsoort.vliering.naam: 10.0}
+    assert punten_per_naam(groep) == {}
+    assert groep.punten == 7.5
+    vergelijk_met_testreferentie(eenheid, groep)
+
+
+def test_vliering_zonder_trap_wordt_niet_gewaardeerd(
+    oppervlakte_van_overige_ruimten, vergelijk_met_testreferentie
+):
+    """Een vliering zonder trap en zonder vlizotrap wordt niet gewaardeerd.
+
+    Bron:
+    - implementatietoelichting zelfstandige woonruimten, 2.2.2.3
+    - wettekst, Bijlage I onder A, toelichting rubriek 2
+    """
+    eenheid = EenhedenEenheid(
+        ruimten=[
+            # Zonder trap-element zegt de input niet of er een trap naar de vliering is.
+            ruimte(Ruimtedetailsoort.vliering)
+        ]
+    )
+
+    groep = oppervlakte_van_overige_ruimten.waardeer(eenheid)
+
+    assert aantal_per_naam(groep) == {}
+    assert groep.punten == 0.0
+    vergelijk_met_testreferentie(eenheid, groep)
+
+
 # Kasten
 
 

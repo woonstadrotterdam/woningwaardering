@@ -39,14 +39,19 @@ def maak_ruimte(detail_soort, soort, oppervlakte, bouwkundige_elementen):
 
 
 @pytest.mark.parametrize(
-    "detail_soort", [Ruimtedetailsoort.zolder, Ruimtedetailsoort.zoldervertrek]
+    "detail_soort",
+    [
+        Ruimtedetailsoort.zolder,
+        Ruimtedetailsoort.zoldervertrek,
+        Ruimtedetailsoort.vliering,
+    ],
 )
 @pytest.mark.parametrize("soort", [Ruimtesoort.overige_ruimten, Ruimtesoort.vertrek])
 def test_is_zolder_zonder_vaste_trap_bij_vlizotrap(detail_soort, soort):
     """2.2.2.3 geldt voor elke zolderruimte, ongeacht de aangeleverde detailsoort.
 
-    `zoldervertrek` is net als `zolder` een zolderruimte en krijgt daarom dezelfde
-    puntenaftrek wanneer er geen vaste trap is.
+    `zoldervertrek` en `vliering` zijn net als `zolder` een zolderruimte en krijgen
+    daarom dezelfde puntenaftrek wanneer er geen vaste trap is.
     """
     ruimte = maak_ruimte(detail_soort, soort, 10, [VLIZOTRAP])
 
@@ -54,7 +59,12 @@ def test_is_zolder_zonder_vaste_trap_bij_vlizotrap(detail_soort, soort):
 
 
 @pytest.mark.parametrize(
-    "detail_soort", [Ruimtedetailsoort.zolder, Ruimtedetailsoort.zoldervertrek]
+    "detail_soort",
+    [
+        Ruimtedetailsoort.zolder,
+        Ruimtedetailsoort.zoldervertrek,
+        Ruimtedetailsoort.vliering,
+    ],
 )
 def test_is_zolder_zonder_vaste_trap_niet_bij_vaste_trap(detail_soort):
     ruimte = maak_ruimte(detail_soort, Ruimtesoort.overige_ruimten, 10, [TRAP])
@@ -63,7 +73,12 @@ def test_is_zolder_zonder_vaste_trap_niet_bij_vaste_trap(detail_soort):
 
 
 @pytest.mark.parametrize(
-    "detail_soort", [Ruimtedetailsoort.zolder, Ruimtedetailsoort.zoldervertrek]
+    "detail_soort",
+    [
+        Ruimtedetailsoort.zolder,
+        Ruimtedetailsoort.zoldervertrek,
+        Ruimtedetailsoort.vliering,
+    ],
 )
 def test_is_zolder_zonder_vaste_trap_niet_bij_trap_en_vlizotrap(detail_soort):
     """Een expliciete `trap` wint van een `vlizotrap`: `is_zolder_zonder_vaste_trap` is False."""
@@ -85,11 +100,25 @@ def test_is_zolder_zonder_vaste_trap_niet_zonder_trap_elementen(detail_soort):
 
 
 @pytest.mark.parametrize(
-    "detail_soort", [Ruimtedetailsoort.zolder, Ruimtedetailsoort.zoldervertrek]
+    "detail_soort",
+    [
+        Ruimtedetailsoort.zolder,
+        Ruimtedetailsoort.zoldervertrek,
+        Ruimtedetailsoort.vliering,
+    ],
 )
 def test_is_zolder_zonder_vaste_trap_niet_bij_ongewaardeerde_zolder(detail_soort):
     """Onder 2 m² classificeert de ruimte niet als overige ruimte: `is_zolder_zonder_vaste_trap` is False."""
     ruimte = maak_ruimte(detail_soort, Ruimtesoort.overige_ruimten, 1.99, [VLIZOTRAP])
+
+    assert not is_zolder_zonder_vaste_trap(ruimte)
+
+
+def test_is_zolder_zonder_vaste_trap_niet_bij_vliering_zonder_trap_elementen():
+    """Een `vliering` zonder trap-element telt niet mee: `is_zolder_zonder_vaste_trap` is False."""
+    ruimte = maak_ruimte(
+        Ruimtedetailsoort.vliering, Ruimtesoort.overige_ruimten, 10, []
+    )
 
     assert not is_zolder_zonder_vaste_trap(ruimte)
 
