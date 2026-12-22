@@ -1,6 +1,8 @@
 import asyncio
+import threading
 import warnings
-from collections.abc import Iterator
+from collections.abc import Coroutine, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import date
@@ -323,81 +325,178 @@ def voeg_stelselgroep_afronding_toe(
     ]
 
 
-def update_eenheid_monumenten(eenheid: EenhedenEenheid) -> EenhedenEenheid:
-    """
-    Voegt monumentale statussen toe aan een eenheid d.m.v. aanroepen API's.
+def vul_monumenten_aan(eenheid: EenhedenEenheid) -> EenhedenEenheid:
+    """Vult `monumenten` aan als het veld niet is gespecificeerd.
+
+    Is `monumenten` gespecificeerd, dan verandert de functie niets. Anders haalt de
+    functie de monumentstatus op met de optionele package monumenten. Blijft de
+    monumentstatus onbekend, dan volgt één `UserWarning` en krijgt de eenheid een
+    lege lijst. Geeft de package monumenten een lijst met een warning, dan is de
+    lijst mogelijk onvolledig: dan volgt één `UserWarning` en krijgt de eenheid die
+    lijst.
+
+    De eenheid krijgt de lijst pas na de warning. Maakt de standaardfilter van de
+    warning een error, dan blijft `monumenten` dus `None`, en waarschuwt
+    woningwaardering bij een volgende waardering opnieuw. Laat de gebruiker
+    warnings toe, dan is `monumenten` na de eerste aanroep een lijst, en roept
+    woningwaardering de package monumenten één keer per eenheid aan.
 
     Args:
-        eenheid (EenhedenEenheid): De eenheid waarvoor de monumentale status wordt opgehaald
+        eenheid (EenhedenEenheid): De eenheid waarvoor de functie de monumentstatus bepaalt
 
     Returns:
-        EenhedenEenheid: De met monumentale statussen bijgewerkte eenheid
+        EenhedenEenheid: De eenheid, met een lijst in `monumenten` als geen warning
+            een error werd
     """
+    if eenheid.monumenten is not None:
+        return eenheid
+
+    niet_gespecificeerd = f"Eenheid ({eenheid.id}): 'monumenten' is niet gespecificeerd"
+    specificeer = (
+        "Specificeer 'monumenten', met een lege lijst als de eenheid geen "
+        "monumentstatus heeft"
+    )
+    opslag_kan_ontbreken = "Een opslag voor een monument kan daardoor ontbreken."
+
     try:
         # Inline: monumenten is een optionele dependency (woningwaardering[monumenten]).
         from monumenten import MonumentenClient  # noqa: PLC0415
-
-        has_monumenten = True
     except ImportError:
-        has_monumenten = False
         warnings.warn(
-            "Package 'monumenten' is niet geïnstalleerd. Monumentale status wordt niet automatisch bijgewerkt. "
-            "Installeer met: pip install woningwaardering[monumenten]",
+            f"{niet_gespecificeerd} en de package 'monumenten' is niet geïnstalleerd. "
+            f"{specificeer} Of installeer woningwaardering[monumenten]: dan haalt "
+            "woningwaardering de monumentstatus zelf op",
             UserWarning,
         )
+        eenheid.monumenten = []
         return eenheid
 
-    if not has_monumenten:
-        return eenheid
-
-    eenheid.monumenten = eenheid.monumenten or []
-    try:
-        if (
-            eenheid.adresseerbaar_object_basisregistratie is None
-            or eenheid.adresseerbaar_object_basisregistratie.bag_identificatie is None
-        ):
-            logger.warning(f"Eenheid ({eenheid.id}): Geen bag_identificatie gevonden")
-            return eenheid
-
-        logger.debug(
-            f"Eenheid ({eenheid.id}): Monumentale statussen worden opgehaald voor eenheid met bag_identificatie {eenheid.adresseerbaar_object_basisregistratie.bag_identificatie}"
-        )
-        bag_verblijfsobject_ids = [
-            eenheid.adresseerbaar_object_basisregistratie.bag_identificatie
-        ]
-
-        async def _get_monuments() -> Any:
-            async with MonumentenClient() as client:
-                return await client.process_from_list(
-                    bag_verblijfsobject_ids,
-                    to_vera=True,
-                )
-
-        # Voer de async context manager uit in een synchrone context
-        monumenten = asyncio.run(_get_monuments()).get(
-            eenheid.adresseerbaar_object_basisregistratie.bag_identificatie, []
-        )
-
-        if monumenten:
-            logger.info(
-                f"Eenheid ({eenheid.id}): Monumentale statussen gevonden: {', '.join(monument['naam'] for monument in monumenten)}"
-            )
-            eenheid.monumenten = [
-                EenheidmonumentReferentiedata(
-                    code=monument["code"], naam=monument["naam"]
-                )
-                for monument in monumenten
-                if monument["code"] != Eenheidmonument.rijksmonument.code
-                or "RCE" in (monument.get("bron") or [])
-            ]
-        else:
-            logger.debug(f"Eenheid ({eenheid.id}): Geen monumentale statussen gevonden")
-    except Exception as e:
+    bag_identificatie = (
+        eenheid.adresseerbaar_object_basisregistratie.bag_identificatie
+        if eenheid.adresseerbaar_object_basisregistratie is not None
+        else None
+    )
+    if not bag_identificatie:
         warnings.warn(
-            f"Monumentale statussen konden niet worden opgehaald m.b.v. API: {e}",
+            f"{niet_gespecificeerd} en de eenheid heeft geen BAG-identificatie om de "
+            f"monumentstatus mee op te halen. {specificeer}",
             UserWarning,
         )
+        eenheid.monumenten = []
+        return eenheid
+
+    logger.debug(
+        f"Eenheid ({eenheid.id}): woningwaardering haalt de monumentstatus op met de "
+        f"package 'monumenten' voor BAG-identificatie {bag_identificatie}"
+    )
+    monumenten, meldingen = _haal_monumentstatus_op(MonumentenClient, bag_identificatie)
+    if monumenten is None:
+        reden = (
+            "; ".join(meldingen)
+            or "de package gaf geen antwoord voor deze BAG-identificatie"
+        )
+        warnings.warn(
+            f"{niet_gespecificeerd} en de package 'monumenten' kon de monumentstatus "
+            f"niet bepalen: {reden}. Woningwaardering waardeert de eenheid zonder "
+            f"monumentstatus. {opslag_kan_ontbreken} {specificeer}",
+            UserWarning,
+        )
+        eenheid.monumenten = []
+        return eenheid
+
+    opgehaalde_monumenten: list[Referentiedata] = [
+        EenheidmonumentReferentiedata(code=monument["code"], naam=monument["naam"])
+        for monument in monumenten
+        if monument["code"] != Eenheidmonument.rijksmonument.code
+        or "RCE" in (monument.get("bron") or [])
+    ]
+    if meldingen:
+        # Bijvoorbeeld de `GeenAdrespuntWarning`: zonder adrespunt in de BAG
+        # controleert de package monumenten alleen het rijksmonument.
+        warnings.warn(
+            f"{niet_gespecificeerd} en de monumentstatus van de package 'monumenten' "
+            f"is mogelijk onvolledig: {'; '.join(meldingen)}. {opslag_kan_ontbreken} "
+            f"{specificeer}",
+            UserWarning,
+        )
+    eenheid.monumenten = opgehaalde_monumenten
+    logger.info(
+        f"Eenheid ({eenheid.id}): monumentstatus opgehaald: "
+        f"{', '.join(monument.naam or '' for monument in opgehaalde_monumenten) or 'geen'}"
+    )
     return eenheid
+
+
+def _draai_coroutine(coroutine: Coroutine[Any, Any, Any]) -> Any:
+    """Draait een coroutine zoals `asyncio.run`, ook als de aanroeper al een event
+    loop heeft.
+
+    `asyncio.run` geeft een `RuntimeError` als in deze thread al een event loop
+    draait, bijvoorbeeld in een async webserver of een notebook. Dan draait de
+    coroutine in een aparte thread. De event loop van de aanroeper wacht tot de
+    coroutine klaar is.
+
+    Args:
+        coroutine (Coroutine[Any, Any, Any]): De coroutine die moet draaien
+
+    Returns:
+        Any: Het resultaat van de coroutine
+    """
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coroutine)
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        return executor.submit(asyncio.run, coroutine).result()
+
+
+# `warnings.catch_warnings` bewaart en herstelt de globale warning-filters. Lopen
+# twee blokken in verschillende threads door elkaar, dan herstelt het laatste blok
+# de filters van het eerste, en blijft de filter "always" voor de rest van het
+# proces staan. De lock laat steeds één thread de package monumenten aanroepen.
+_monumenten_lock = threading.Lock()
+
+
+def _haal_monumentstatus_op(
+    monumenten_client: Any, bag_identificatie: str
+) -> tuple[list[dict[str, Any]] | None, list[str]]:
+    """Geeft de monumenten van een verblijfsobject en de meldingen van de package
+    monumenten.
+
+    Args:
+        monumenten_client (Any): De class `MonumentenClient` van de package monumenten
+        bag_identificatie (str): De BAG-identificatie van het verblijfsobject
+
+    Returns:
+        tuple[list[dict[str, Any]] | None, list[str]]: De monumenten in VERA-vorm, of
+            `None` als de package monumenten de monumentstatus niet kon bepalen. En de
+            tekst van elke `UserWarning` van de package, of de reden van een mislukte
+            aanroep
+    """
+
+    async def _verwerk() -> Any:
+        async with monumenten_client() as client:
+            return await client.process_from_list([bag_identificatie], to_vera=True)
+
+    # De package monumenten geeft zelf een `UserWarning`, bijvoorbeeld als een bron
+    # geen antwoord gaf. Met de standaardfilter van woningwaardering wordt die
+    # warning een error. Deze functie vangt de warnings daarom op en geeft hun
+    # tekst terug. Andere categorieën, zoals een `DeprecationWarning` van een
+    # dependency, zeggen niets over de monumentstatus.
+    with _monumenten_lock, warnings.catch_warnings(record=True) as opgevangen:
+        warnings.simplefilter("always")
+        try:
+            antwoord = _draai_coroutine(_verwerk())
+        except Exception as fout:
+            return None, [f"de aanroep mislukte: {fout}"]
+
+    meldingen = [
+        str(melding.message)
+        for melding in opgevangen
+        if issubclass(melding.category, UserWarning)
+    ]
+    # De package monumenten geeft `None` als een bron geen antwoord gaf.
+    return antwoord.get(bag_identificatie), meldingen
 
 
 def weergavenaam(ruimte: EenhedenRuimte) -> str:
