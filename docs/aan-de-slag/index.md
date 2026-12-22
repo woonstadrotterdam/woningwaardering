@@ -1341,6 +1341,10 @@ PUNTEN VOOR DE WOZ-WAARDE
 
 </details>
 
+### Monumentstatus
+
+Is `monumenten` niet gespecificeerd, dan haalt de package de monumentstatus op met de optionele package monumenten (`pip install woningwaardering[monumenten]`). De package vraagt de monumentstatus voor elke eenheid apart op. Waardeer je veel eenheden, haal dan de monumentstatus van alle eenheden in één keer op met `MonumentenClient.process_from_list` van de package monumenten, en specificeer `monumenten` vóór de waardering. Geeft de package monumenten voor een eenheid `None`, dan gaf een bron geen antwoord. Specificeer `monumenten` voor die eenheid dan niet: de package vraagt de monumentstatus bij de waardering opnieuw op. Zie [Warnings](#warnings) voor wat er gebeurt als de package de monumentstatus niet kan bepalen.
+
 ## Warnings
 
 Bij incomplete of onjuiste inputdata genereert de package een `UserWarning`. Standaard leidt dat tot een error, zodat duidelijk is dat invoer ontbreekt of onjuist is.
