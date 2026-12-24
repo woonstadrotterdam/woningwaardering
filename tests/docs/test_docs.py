@@ -126,13 +126,13 @@ def get_stelselgroep(test_case):
 @pytest.mark.parametrize(
     "test_case", get_test_cases(), ids=lambda case: f"{case['id']} - Pydantic input"
 )
-def test_pydantic(test_case):
+def test_pydantic(test_case, peildatum):
     pydantic_instance = get_pydantic_instance(test_case)
     stelselgroep = get_stelselgroep(test_case)
 
     with warnings.catch_warnings(record=True) as warning_list:
         logger.enable("woningwaardering")
-        stelselgroep().waardeer(pydantic_instance)
+        stelselgroep(peildatum=peildatum).waardeer(pydantic_instance)
         assert len(warning_list) == 0, f"{[str(w.message) for w in warning_list]}"
 
 
@@ -140,14 +140,14 @@ def test_pydantic(test_case):
 @pytest.mark.parametrize(
     "test_case", get_test_cases(), ids=lambda case: f"{case['id']} - JSON input"
 )
-def test_json(test_case):
+def test_json(test_case, peildatum):
     """Test that the JSON instance can be validated"""
     json_instance = get_json_instance(test_case)
     stelselgroep = get_stelselgroep(test_case)
 
     with warnings.catch_warnings(record=True) as warning_list:
         logger.enable("woningwaardering")
-        stelselgroep().waardeer(json_instance)
+        stelselgroep(peildatum=peildatum).waardeer(json_instance)
         assert len(warning_list) == 0, f"{[str(w.message) for w in warning_list]}"
 
 
