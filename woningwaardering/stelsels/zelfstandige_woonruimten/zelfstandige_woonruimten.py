@@ -54,7 +54,7 @@ def _zonder_aantal_onzelfstandige_woonruimten(
             ruimten.append(ruimte)
             continue
         warnings.warn(
-            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft 'gedeeld_met_aantal_onzelfstandige_woonruimten' {ruimte.gedeeld_met_aantal_onzelfstandige_woonruimten}, maar dit veld geldt alleen voor onzelfstandige woonruimten. Laat het veld leeg, of controleer of de eenheid een onzelfstandige woonruimte is",
+            f"Ruimte '{ruimte.naam}' ({ruimte.id}) heeft 'gedeeld_met_aantal_onzelfstandige_woonruimten' {ruimte.gedeeld_met_aantal_onzelfstandige_woonruimten}, maar de eenheid wordt gewaardeerd als zelfstandige woonruimte. Is de eenheid zelfstandig, laat dan 'gedeeld_met_aantal_onzelfstandige_woonruimten' van de ruimte leeg. Is de eenheid onzelfstandig, zet dan 'woningwaarderingstelsel' van de eenheid op {Woningwaarderingstelsel.onzelfstandige_woonruimten}",
             UserWarning,
         )
         logger.info(
