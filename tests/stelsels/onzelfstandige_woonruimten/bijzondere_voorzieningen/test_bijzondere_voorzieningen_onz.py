@@ -44,8 +44,11 @@ def test_zorgwoning_krijgt_35_procent_van_de_punten_van_de_rubrieken_1_tot_en_me
     with pytest.warns(UserWarning) as waarschuwingen:
         groep = bijzondere_voorzieningen.waardeer(eenheid)
 
-    # 35% van 92,75 punten, afgerond op een kwart punt.
-    assert punten_per_naam(groep) == {"Zorgwoning 35% puntenverhoging": 32.5}
+    # 35% van 92,75 punten is 32,4625; de rubriek wordt afgerond op 32,5.
+    assert punten_per_naam(groep) == {
+        "Zorgwoning 35% puntenverhoging": 32.46,
+        "Afronding op kwartpunten": 0.04,
+    }
     vergelijk_met_testreferentie(eenheid, groep, waarschuwingen)
 
 
@@ -70,8 +73,11 @@ def test_10_punten_voor_een_rijksmonument_tellen_niet_mee_voor_de_verhoging_van_
     with pytest.warns(UserWarning) as waarschuwingen:
         groep = bijzondere_voorzieningen.waardeer(eenheid)
 
-    # 35% van 101,75 punten, afgerond op een kwart punt.
-    assert punten_per_naam(groep) == {"Zorgwoning 35% puntenverhoging": 35.5}
+    # 35% van 101,75 punten is 35,6125; de rubriek wordt afgerond op 35,5.
+    assert punten_per_naam(groep) == {
+        "Zorgwoning 35% puntenverhoging": 35.61,
+        "Afronding op kwartpunten": -0.11,
+    }
     vergelijk_met_testreferentie(eenheid, groep, waarschuwingen)
 
 

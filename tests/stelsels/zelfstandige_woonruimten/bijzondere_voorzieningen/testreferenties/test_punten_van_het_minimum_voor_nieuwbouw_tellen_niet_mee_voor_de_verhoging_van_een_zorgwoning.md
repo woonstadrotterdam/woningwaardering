@@ -17,7 +17,8 @@ Bron:
 
 ```text
 BIJZONDERE VOORZIENINGEN
-  Zorgwoning 35% puntenverhoging                                                 49.00 pt
+  Zorgwoning 35% puntenverhoging                                                 49.09 pt
+  Afronding op kwartpunten                                                       -0.09 pt
                                                                                 ------
   Totaal                                                                         49.00 pt
 ```
@@ -468,7 +469,14 @@ BIJZONDERE VOORZIENINGEN
         "id": "bijzondere_voorzieningen__zorgwoning_puntenverhoging",
         "naam": "Zorgwoning 35% puntenverhoging"
       },
-      "punten": 49.0
+      "punten": 49.09
+    },
+    {
+      "criterium": {
+        "id": "bijzondere_voorzieningen__afronding_op_kwartpunten",
+        "naam": "Afronding op kwartpunten"
+      },
+      "punten": -0.09
     }
   ]
 }

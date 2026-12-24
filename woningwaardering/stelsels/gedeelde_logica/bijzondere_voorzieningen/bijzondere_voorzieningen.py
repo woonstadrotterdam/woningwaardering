@@ -190,7 +190,12 @@ def _opslag_zorgwoning(
             f"Eenheid ({eenheid.id}): het puntentotaal van de rubrieken {grondslag_label} van het woningwaarderingsstelsel is {puntentotaal}"
         )
 
-    verhoging = utils.rond_af_op_kwart(puntentotaal * Decimal("0.35"))
+    # De verhoging wordt niet apart afgerond: WaarderingsgroepBuilder.build rondt
+    # de som van de rubriek één keer af. Wettekst, Bijlage I onder A, toelichting,
+    # inleiding: "De waardering in punten per rubriek wordt na saldering afgerond
+    # op 0,25 punt". Beleidsboek zelfstandig 2.1.4 en onzelfstandig 2.1.6: "Het
+    # totaal aantal punten wordt per rubriek afgerond op 0,25 punt".
+    verhoging = puntentotaal * Decimal("0.35")
 
     if log:
         logger.info(
