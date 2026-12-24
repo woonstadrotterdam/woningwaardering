@@ -85,7 +85,8 @@ PUNTEN VOOR DE WOZ-WAARDE
   Totaal                                                                         40.00 pt
 
 BIJZONDERE VOORZIENINGEN
-  Zorgwoning 35% puntenverhoging                                                 40.00 pt
+  Zorgwoning 35% puntenverhoging                                                 40.08 pt
+  Afronding op kwartpunten                                                       -0.08 pt
                                                                                 ------
   Totaal                                                                         40.00 pt
 ```
@@ -764,7 +765,14 @@ Geen.
             "id": "bijzondere_voorzieningen__zorgwoning_puntenverhoging",
             "naam": "Zorgwoning 35% puntenverhoging"
           },
-          "punten": 40.0
+          "punten": 40.08
+        },
+        {
+          "criterium": {
+            "id": "bijzondere_voorzieningen__afronding_op_kwartpunten",
+            "naam": "Afronding op kwartpunten"
+          },
+          "punten": -0.08
         }
       ]
     },
