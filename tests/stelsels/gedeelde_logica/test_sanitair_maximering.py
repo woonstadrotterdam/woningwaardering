@@ -185,7 +185,7 @@ def test_uitzonderingsruimte_kan_in_beide_stelselgroepen_vallen():
     assert uitzonderingsruimte is ruimte_gedeeld_met_adressen
 
 
-def test_beide_stelselgroepen_gebruiken_dezelfde_uitzonderingsruimte():
+def test_beide_stelselgroepen_gebruiken_dezelfde_uitzonderingsruimte(peildatum):
     eenheid = _eenheid_met_wastafels_en_meerpersoonswastafels()
     assert eenheid.ruimten is not None
     _, ruimte_gedeeld_met_adressen = eenheid.ruimten
@@ -196,9 +196,11 @@ def test_beide_stelselgroepen_gebruiken_dezelfde_uitzonderingsruimte():
         Installatiesoort.meerpersoonswastafel
     )
 
-    sanitair = Sanitair().waardeer(eenheid)
+    sanitair = Sanitair(peildatum=peildatum).waardeer(eenheid)
     gemeenschappelijke_binnenruimten = (
-        GemeenschappelijkeBinnenruimtenGedeeldMetMeerdereAdressen().waardeer(eenheid)
+        GemeenschappelijkeBinnenruimtenGedeeldMetMeerdereAdressen(
+            peildatum=peildatum
+        ).waardeer(eenheid)
     )
 
     sanitair_maximeringen = [
