@@ -18,6 +18,8 @@ Voorheen gebruikten we hiervoor het attribuut `gedeeld_met_aantal_eenheden`. Dit
 
 Het attribuut `gedeeld_met_aantal_onzelfstandige_woonruimten` geeft het aantal onzelfstandige woonruimten (op zelfde adres) weer waarmee een bepaalde ruimte wordt gedeeld. `gedeeld_met_aantal_onzelfstandige_woonruimten` heeft als type `Optional[int]`. Er staat een github issue open om dit ter discussie te stellen: [https://github.com/Aedes-datastandaarden/vera-openapi/issues/44](https://github.com/Aedes-datastandaarden/vera-openapi/issues/44)
 
+Het attribuut telt alleen mee in het stelsel voor onzelfstandige woonruimten. Voor zelfstandige woonruimten kennen de wettekst en het beleidsboek één deler: het aantal adressen. `ZelfstandigeWoonruimten` negeert het attribuut daarom, en geeft een `UserWarning` voor elke ruimte waar het 2 of meer is.
+
 ## Bouwkundige elementen
 
 In de beleidsboeken wordt soms op basis van een bouwkundig element dat aanwezig is in een ruimte, een uitzondering of nuance op een regel besproken. Dit kan bijvoorbeeld tot gevolg hebben dat er punten in mindering worden gebracht, of punten extra gegeven worden. Bijvoorbeeld bij de berekening van de oppervlakte van een zolder als vertrek of als overige ruimte is er informatie nodig over de trap waarmee de zolder te bereiken is. Daartoe is het VERA model `EenhedenRuimte` uitgebreid met het attribuut `bouwkundige_elementen` met als type `Optional[list[BouwkundigElementenBouwkundigElement]]`. Er staat een github issue open om `bouwkundige_elementen` standaard in het VERA model toe te voegen: [https://github.com/Aedes-datastandaarden/vera-openapi/issues/46](https://github.com/Aedes-datastandaarden/vera-openapi/issues/46)

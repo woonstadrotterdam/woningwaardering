@@ -10,8 +10,6 @@ from woningwaardering.stelsels.builders import (
     WaarderingsgroepBuilder,
 )
 from woningwaardering.stelsels.gedeelde_logica import (
-    GedeeldeRuimtegroepsleutel,
-    GedeeldMet,
     bereken_oppervlakte_punten,
     is_zolder_zonder_vaste_trap,
     maak_zolder_correctie_waardering,
@@ -37,6 +35,7 @@ from woningwaardering.vera.referentiedata import (
     Doelgroep,
     Meeteenheid,
     Ruimtesoort,
+    RuimtesoortReferentiedata,
     Woningwaarderingstelsel,
     Woningwaarderingstelselgroep,
 )
@@ -115,7 +114,7 @@ class GemeenschappelijkeVertrekkenOverigeRuimtenEnVoorzieningen(Stelselgroep):
         # en ruimtesoort; per oppervlaktegroep wordt op hele m² afgerond (op het totaal)
         # en daarna door het aantal adressen gedeeld.
         oppervlaktegroepen: defaultdict[
-            GedeeldeRuimtegroepsleutel, list[EenhedenRuimte]
+            tuple[int, RuimtesoortReferentiedata], list[EenhedenRuimte]
         ] = defaultdict(list)
 
         for ruimte in gedeelde_ruimten:
@@ -130,22 +129,18 @@ class GemeenschappelijkeVertrekkenOverigeRuimtenEnVoorzieningen(Stelselgroep):
                 continue
 
             oppervlaktegroepen[
-                (
-                    GedeeldMet(
-                        ruimte.gedeeld_met_aantal_adressen or 1,
-                        ruimte.gedeeld_met_aantal_onzelfstandige_woonruimten or 1,
-                    ),
-                    ruimtesoort,
-                )
+                (ruimte.gedeeld_met_aantal_adressen or 1, ruimtesoort)
             ].append(ruimte)
 
         def sorteer_oppervlaktegroepen(
-            oppervlaktegroep: tuple[GedeeldeRuimtegroepsleutel, list[EenhedenRuimte]],
+            oppervlaktegroep: tuple[
+                tuple[int, RuimtesoortReferentiedata], list[EenhedenRuimte]
+            ],
         ) -> int:
-            (gedeeld_met, _ruimtesoort), _ruimten = oppervlaktegroep
-            return gedeeld_met.aantal_adressen
+            (aantal_adressen, _ruimtesoort), _ruimten = oppervlaktegroep
+            return aantal_adressen
 
-        for (gedeeld_met, ruimtesoort), ruimten in sorted(
+        for (aantal_adressen, ruimtesoort), ruimten in sorted(
             oppervlaktegroepen.items(),
             key=sorteer_oppervlaktegroepen,
         ):
@@ -162,17 +157,13 @@ class GemeenschappelijkeVertrekkenOverigeRuimtenEnVoorzieningen(Stelselgroep):
                 if ruimtesoort == Ruimtesoort.vertrek
                 else Decimal("0.75")
             )
-            deler = Decimal(
-                gedeeld_met.aantal_adressen
-                * gedeeld_met.aantal_onzelfstandige_woonruimten
-            )
+            deler = Decimal(aantal_adressen)
             oppervlaktepunten = (
                 bereken_oppervlakte_punten(totaal_oppervlakte, punten_per_m2) / deler
             )
 
             gedeeld_met_laag = waarderingsgroep_builder.gedeeld_met(
-                aantal_adressen=gedeeld_met.aantal_adressen,
-                aantal_onzelfstandige_woonruimten=gedeeld_met.aantal_onzelfstandige_woonruimten,
+                aantal_adressen=aantal_adressen,
             )
             if ruimtesoort == Ruimtesoort.vertrek:
                 subgroep_lokaal_id = (
@@ -248,9 +239,6 @@ class GemeenschappelijkeVertrekkenOverigeRuimtenEnVoorzieningen(Stelselgroep):
         ) -> WaarderingBuilder:
             gedeeld_met_laag = waarderingsgroep_builder.gedeeld_met(
                 aantal_adressen=ruimte.gedeeld_met_aantal_adressen or 1,
-                aantal_onzelfstandige_woonruimten=(
-                    ruimte.gedeeld_met_aantal_onzelfstandige_woonruimten or 1
-                ),
             )
             verkoeling_subgroep = gedeeld_met_laag.met_subgroep(
                 id=Woningwaarderingstelselgroep.verkoeling_en_verwarming.name,

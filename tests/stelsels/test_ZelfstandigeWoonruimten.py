@@ -39,6 +39,25 @@ def test_model_zelfstandige_woonruimten(pad, peildatum, vergelijk_met_testrefere
     )
 
 
+def test_het_stelsel_negeert_het_aantal_onzelfstandige_woonruimten(peildatum):
+    """Een ruimte met `gedeeld_met_aantal_onzelfstandige_woonruimten` krijgt een warning en dezelfde waardering als zonder dat veld.
+
+    Bron: wettekst, Bijlage I onder A, toelichting, rubriek 9, stap 5
+    """
+    eenheid, _ = lees_model(MODELLEN_MAP / "parkeerruimten_en_laadpalen.json")
+    met_veld = eenheid.model_copy(deep=True)
+    for ruimte in met_veld.ruimten or []:
+        ruimte.gedeeld_met_aantal_onzelfstandige_woonruimten = 2
+    stelsel = ZelfstandigeWoonruimten(peildatum=peildatum)
+
+    with pytest.warns(
+        UserWarning, match="gedeeld_met_aantal_onzelfstandige_woonruimten"
+    ):
+        resultaat = stelsel.waardeer(met_veld)
+
+    assert resultaat == stelsel.waardeer(eenheid)
+
+
 def _woz_punten_in_stelsel_en_los(eenheid, peildatum):
     """Geef de punten voor de WOZ-waarde in het hele stelsel en bij een losse aanroep van de stelselgroep."""
     resultaat = ZelfstandigeWoonruimten(peildatum=peildatum).waardeer(

@@ -164,8 +164,8 @@ class Buitenruimten(Stelselgroep):
         # gewaardeerd; gemeenschappelijk hoort zij in rubriek 10. Deze guard volgt
         # `is_prive`, omdat `classificeer_ruimte` deze detailsoorten met datzelfde
         # criterium als buitenruimte aanmerkt. De gedeeld/privé-splitsing verderop
-        # kijkt alleen naar het aantal adressen: `gedeeld_met_aantal_onzelfstandige_woonruimten`
-        # heeft in het zelfstandige stelsel geen betekenis en hoort leeg te zijn.
+        # kijkt alleen naar het aantal adressen: `ZelfstandigeWoonruimten` maakt
+        # `gedeeld_met_aantal_onzelfstandige_woonruimten` vooraf leeg.
         if hoort_prive_in_buitenruimten(ruimte.detail_soort) and not is_prive(ruimte):
             logger.debug(
                 f"Ruimte '{ruimte.naam}' ({ruimte.id}) is een gemeenschappelijke {ruimte.detail_soort.naam if ruimte.detail_soort else ''} en telt daarom niet mee voor {Woningwaarderingstelselgroep.buitenruimten.naam}"
