@@ -1146,9 +1146,9 @@ def deler(ruimte: EenhedenRuimte) -> Decimal:
     """De deler waarmee de punten van een gedeelde ruimte worden verdeeld.
 
     Dit is het aantal adressen maal het aantal onzelfstandige woonruimten dat de
-    ruimte deelt. Bij een zelfstandige woonruimte is het aantal onzelfstandige
-    woonruimten 1, zodat alleen door het aantal adressen wordt gedeeld.
-    Ontbrekende aantallen worden als 1 gelezen.
+    ruimte deelt. Ontbrekende aantallen worden als 1 gelezen.
+    `ZelfstandigeWoonruimten` maakt het aantal onzelfstandige woonruimten vooraf
+    leeg, zodat dat stelsel alleen door het aantal adressen deelt.
     """
     return Decimal(
         (ruimte.gedeeld_met_aantal_adressen or 1)
